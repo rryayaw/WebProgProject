@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Game;
+use App\Models\Genre;
+use App\Models\Platform;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Public game pages, visible to guests and logged-in users.
+ */
+class GameController extends Controller
+{
+    public const SORTS = [
+        'newest' => 'Newest',
+        'top_rated' => 'Top rated',
+        'title' => 'Title (A–Z)',
+    ];
+
+    /**
+     * The catalog: search by title, filter by genre and platform, sort,
+     * 12 games per page. Filters stay in the URL, so pages can be shared
+     * and pagination keeps them (withQueryString).
+     */
+    public function index(Request $request): View
+    {
+        // Read a query value as text. Tampered input like ?q[]=x becomes ''.
+        $text = fn (string $key) => is_string($value = $request->query($key)) ? trim($value) : '';
+
+        // Unknown sort values fall back to "newest".
+        $sort = $text('sort');
+
+        $filters = [
+            'q' => $text('q'),
+            'genre' => $request->integer('genre') ?: null,
+            'platform' => $request->integer('platform') ?: null,
+            'sort' => array_key_exists($sort, self::SORTS) ? $sort : 'newest',
+        ];
+
+        $games = Game::query()
+            ->with('genres')
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->when($filters['q'] !== '', fn ($query) => $query->where('title', 'like', '%'.$filters['q'].'%'))
+            ->when($filters['genre'], fn ($query, $id) => $query->whereHas('genres', fn ($q) => $q->whereKey($id)))
+            ->when($filters['platform'], fn ($query, $id) => $query->whereHas('platforms', fn ($q) => $q->whereKey($id)))
+            ->tap(fn ($query) => match ($filters['sort']) {
+                // Games without reviews go last.
+                'top_rated' => $query->orderByRaw('reviews_avg_rating IS NULL')->orderByDesc('reviews_avg_rating'),
+                'title' => $query->orderBy('title'),
+                default => $query->orderByDesc('release_year'),
+            })
+            ->orderBy('title')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('games.index', [
+            'games' => $games,
+            'filters' => $filters,
+            'genres' => Genre::orderBy('name')->get(),
+            'platforms' => Platform::orderBy('name')->get(),
+            'sorts' => self::SORTS,
+        ]);
+    }
+
+    public function show(Game $game): View
+    {
+        $game->load('genres', 'platforms')
+            ->loadCount('reviews')
+            ->loadAvg('reviews', 'rating');
+
+        return view('games.show', compact('game'));
+    }
+}

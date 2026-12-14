@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Game extends Model
 {
@@ -35,5 +36,26 @@ class Game extends Model
     public function platforms(): BelongsToMany
     {
         return $this->belongsToMany(Platform::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function userGames(): HasMany
+    {
+        return $this->hasMany(UserGame::class);
+    }
+
+    /**
+     * Average review rating (1-10), or null when there are no reviews.
+     * For lists of games, prefer withAvg('reviews', 'rating') in the query.
+     */
+    public function averageRating(): ?float
+    {
+        $avg = $this->reviews()->avg('rating');
+
+        return $avg === null ? null : round((float) $avg, 1);
     }
 }

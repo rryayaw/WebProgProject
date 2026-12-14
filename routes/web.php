@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -28,4 +29,7 @@ Route::middleware('auth')->group(function () {
 // Admin area: every route in here requires a logged-in admin.
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::view('/', 'admin.index')->name('index');
+
+    Route::resource('genres', Admin\GenreController::class)->except(['show', 'create']);
+    Route::resource('platforms', Admin\PlatformController::class)->except(['show', 'create']);
 });

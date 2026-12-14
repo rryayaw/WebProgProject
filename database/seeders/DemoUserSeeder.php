@@ -28,8 +28,15 @@ class DemoUserSeeder extends Seeder
                 'email' => "user{$i}@demo.test",
             ]);
 
-            foreach ($games->random(fake()->numberBetween(8, 15)) as $game) {
-                $status = fake()->randomElement(UserGame::STATUSES);
+            // The first 4-6 games are always finished (dates spread over the
+            // last 12 months), so every demo user has a full "finished per
+            // month" chart. The rest get a random status.
+            $alwaysFinished = fake()->numberBetween(4, 6);
+
+            foreach ($games->random(fake()->numberBetween(10, 16))->values() as $index => $game) {
+                $status = $index < $alwaysFinished
+                    ? 'finished'
+                    : fake()->randomElement(UserGame::STATUSES);
 
                 UserGame::factory()->status($status)->create([
                     'user_id' => $user->id,

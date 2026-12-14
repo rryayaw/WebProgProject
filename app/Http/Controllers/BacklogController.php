@@ -6,12 +6,44 @@ use App\Models\UserGame;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 /**
  * Adding, updating and removing games in the logged-in user's backlog.
  */
 class BacklogController extends Controller
 {
+    /**
+     * My backlog: a tab per status (?status=playing) with counts, newest
+     * activity first.
+     */
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+        $status = in_array($request->query('status'), UserGame::STATUSES, true) ? $request->query('status') : null;
+
+        // e.g. ['playing' => 3, 'finished' => 5]
+        $counts = $user->userGames()
+            ->selectRaw('status, COUNT(*) AS total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $entries = $user->userGames()
+            ->with('game')
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->latest('updated_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('backlog.index', [
+            'entries' => $entries,
+            'status' => $status,
+            'counts' => $counts,
+            'total' => $counts->sum(),
+            'statuses' => UserGame::STATUSES,
+        ]);
+    }
+
     /**
      * Add a game to the backlog, or change its status if it's already
      * there. This is an upsert, so one game never appears twice (the
@@ -44,7 +76,9 @@ class BacklogController extends Controller
     {
         $this->authorize('update', $entry);
 
-        $data = $request->validate([
+        // A bag per entry, so on the backlog page an error shows on the
+        // row that caused it rather than on every row.
+        $data = $request->validateWithBag("entry{$entry->id}", [
             'status' => ['sometimes', Rule::in(UserGame::STATUSES)],
             'hours_played' => ['sometimes', 'integer', 'min:0', 'max:100000'],
         ]);

@@ -25,6 +25,11 @@
                     <li class="nav-item">
                         <a class="nav-link @if (request()->routeIs('games.*')) active @endif" href="{{ route('games.index') }}">Games</a>
                     </li>
+                    @auth
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('backlog.*')) active @endif" href="{{ route('backlog.index') }}">My backlog</a>
+                        </li>
+                    @endauth
                     @if (auth()->user()?->isAdmin())
                         <li class="nav-item">
                             <a class="nav-link @if (request()->routeIs('admin.*')) active @endif" href="{{ route('admin.index') }}">Admin</a>

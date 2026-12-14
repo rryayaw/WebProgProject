@@ -31,6 +31,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
+    Route::get('/backlog', [BacklogController::class, 'index'])->name('backlog.index');
     Route::post('/backlog', [BacklogController::class, 'store'])->name('backlog.store');
     Route::patch('/backlog/{entry}', [BacklogController::class, 'update'])->name('backlog.update');
     Route::delete('/backlog/{entry}', [BacklogController::class, 'destroy'])->name('backlog.destroy');

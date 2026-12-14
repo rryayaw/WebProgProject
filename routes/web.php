@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::view('/', 'admin.index')->name('index');
 
+    Route::resource('games', Admin\GameController::class)->except(['show']);
     Route::resource('genres', Admin\GenreController::class)->except(['show', 'create']);
     Route::resource('platforms', Admin\PlatformController::class)->except(['show', 'create']);
 });

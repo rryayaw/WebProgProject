@@ -22,6 +22,11 @@
                     <li class="nav-item">
                         <a class="nav-link @if (request()->routeIs('home')) active @endif" href="{{ route('home') }}">Home</a>
                     </li>
+                    @if (auth()->user()?->isAdmin())
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('admin.*')) active @endif" href="{{ route('admin.index') }}">Admin</a>
+                        </li>
+                    @endif
                 </ul>
 
                 <ul class="navbar-nav">

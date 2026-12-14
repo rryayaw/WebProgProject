@@ -29,6 +29,9 @@
                         <li class="nav-item">
                             <a class="nav-link @if (request()->routeIs('backlog.*')) active @endif" href="{{ route('backlog.index') }}">My backlog</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link @if (request()->routeIs('dashboard')) active @endif" href="{{ route('dashboard') }}">Dashboard</a>
+                        </li>
                     @endauth
                     @if (auth()->user()?->isAdmin())
                         <li class="nav-item">
@@ -80,5 +83,7 @@
 
         @yield('content')
     </main>
+
+    @stack('scripts')
 </body>
 </html>

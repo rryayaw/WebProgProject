@@ -15,7 +15,7 @@ class ReviewController extends Controller
 {
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('q'));
+        $search = is_string($q = $request->query('q')) ? trim($q) : '';
 
         $reviews = Review::query()
             ->with(['user', 'game'])

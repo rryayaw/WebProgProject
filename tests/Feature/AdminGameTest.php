@@ -55,6 +55,8 @@ class AdminGameTest extends TestCase
 
         $this->actingAs($this->admin)->get('/admin/games')->assertOk()->assertSee('Hades')->assertSee('Celeste');
         $this->actingAs($this->admin)->get('/admin/games?q=had')->assertSee('Hades')->assertDontSee('Celeste');
+        $this->actingAs($this->admin)->get('/admin/games?q[]=x')->assertOk();
+        $this->actingAs($this->admin)->get('/admin/reviews?q[]=x')->assertOk();
     }
 
     public function test_admin_can_add_a_game_with_cover_genres_and_platforms(): void

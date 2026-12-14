@@ -98,4 +98,67 @@
             @endauth
         </div>
     </div>
+
+    <section id="reviews" class="mt-5" style="max-width: 48rem">
+        <h2 class="h4 mb-3">Reviews <span class="text-muted fs-6">({{ $game->reviews_count }})</span></h2>
+
+        @auth
+            @if ($myReview)
+                <div class="card border-primary shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <span class="badge text-bg-primary me-1">{{ $myReview->rating }}/10</span>
+                                <strong>Your review</strong>
+                                <span class="small text-muted">· {{ $myReview->created_at->diffForHumans() }}</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        data-bs-toggle="collapse" data-bs-target="#edit-review"
+                                        aria-expanded="{{ $errors->review->any() ? 'true' : 'false' }}" aria-controls="edit-review">Edit</button>
+                                <form method="POST" action="{{ route('reviews.destroy', $myReview) }}"
+                                      onsubmit="return confirm('Delete your review?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                        <p class="card-text mt-2 mb-0" style="white-space: pre-line">{{ $myReview->body }}</p>
+
+                        {{-- Opens automatically when the last edit failed validation. --}}
+                        <div id="edit-review" class="collapse @if ($errors->review->any()) show @endif">
+                            <hr>
+                            @include('games._review_form', [
+                                'action' => route('reviews.update', $myReview),
+                                'method' => 'PATCH',
+                                'review' => $myReview,
+                                'submit' => 'Save changes',
+                            ])
+                        </div>
+                    </div>
+                </div>
+            @else
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h3 class="h6 mb-3">Write a review</h3>
+                        @include('games._review_form', [
+                            'action' => route('reviews.store', $game),
+                            'method' => 'POST',
+                            'review' => null,
+                            'submit' => 'Post review',
+                        ])
+                    </div>
+                </div>
+            @endif
+        @endauth
+
+        @forelse ($otherReviews as $review)
+            @include('games._review')
+        @empty
+            @unless ($myReview)
+                <p class="text-muted">No reviews yet. @auth Be the first to write one! @endauth</p>
+            @endunless
+        @endforelse
+    </section>
 @endsection

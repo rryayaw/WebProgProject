@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BacklogController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -33,6 +34,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/backlog', [BacklogController::class, 'store'])->name('backlog.store');
     Route::patch('/backlog/{entry}', [BacklogController::class, 'update'])->name('backlog.update');
     Route::delete('/backlog/{entry}', [BacklogController::class, 'destroy'])->name('backlog.destroy');
+
+    Route::post('/games/{game}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::patch('/reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
 
 // Admin area: every route in here requires a logged-in admin.

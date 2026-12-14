@@ -79,11 +79,16 @@ class GameController extends Controller
             redirect()->setIntendedUrl($request->fullUrl());
         }
 
+        $reviews = $game->reviews()->with('user')->latest()->get();
+
         return view('games.show', [
             'game' => $game,
             'statuses' => UserGame::STATUSES,
             // The user's backlog entry for this game, or null.
             'entry' => $user?->userGames()->where('game_id', $game->id)->first(),
+            // The user's own review is shown separately, above everyone else's.
+            'myReview' => $user ? $reviews->firstWhere('user_id', $user->id) : null,
+            'otherReviews' => $user ? $reviews->where('user_id', '!=', $user->id) : $reviews,
         ]);
     }
 }

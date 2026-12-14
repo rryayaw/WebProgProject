@@ -10,6 +10,10 @@ use Illuminate\Support\Str;
 
 /**
  * Seeds the 8 genres, 5 platforms and 30 games of the catalog.
+ *
+ * Covers live in public/images/covers/{slug}.jpg and are committed, so they
+ * survive redeploys on hosts that wipe storage/. Uploaded covers go to the
+ * public storage disk instead (see Game::coverUrl()).
  */
 class CatalogSeeder extends Seeder
 {
@@ -96,10 +100,14 @@ class CatalogSeeder extends Seeder
             ->mapWithKeys(fn ($name) => [$name => Platform::create(['name' => $name])->id]);
 
         foreach (self::GAMES as [$title, $year, $gameGenres, $gamePlatforms, $description]) {
+            $slug = Str::slug($title);
+            $cover = "images/covers/{$slug}.jpg";
+
             $game = Game::create([
                 'title' => $title,
-                'slug' => Str::slug($title),
+                'slug' => $slug,
                 'description' => $description,
+                'cover_image' => file_exists(public_path($cover)) ? $cover : null,
                 'release_year' => $year,
             ]);
 

@@ -28,6 +28,23 @@ class SchemaTest extends TestCase
         $this->assertGreaterThan(0, Review::count());
     }
 
+    public function test_every_seeded_game_has_a_cover_that_exists(): void
+    {
+        $this->seed(\Database\Seeders\CatalogSeeder::class);
+
+        foreach (Game::all() as $game) {
+            $this->assertSame("images/covers/{$game->slug}.jpg", $game->cover_image);
+            $this->assertFileExists(public_path($game->cover_image));
+            $this->assertSame(asset($game->cover_image), $game->cover_url);
+        }
+    }
+
+    public function test_cover_url_handles_uploads_and_missing_covers(): void
+    {
+        $this->assertSame(asset('storage/covers/abc.jpg'), Game::factory()->make(['cover_image' => 'covers/abc.jpg'])->cover_url);
+        $this->assertNull(Game::factory()->make(['cover_image' => null])->cover_url);
+    }
+
     public function test_games_are_routed_by_slug(): void
     {
         $game = Game::factory()->create(['slug' => 'elden-ring']);

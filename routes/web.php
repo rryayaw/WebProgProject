@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BacklogController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    Route::post('/backlog', [BacklogController::class, 'store'])->name('backlog.store');
+    Route::patch('/backlog/{entry}', [BacklogController::class, 'update'])->name('backlog.update');
+    Route::delete('/backlog/{entry}', [BacklogController::class, 'destroy'])->name('backlog.destroy');
 });
 
 // Admin area: every route in here requires a logged-in admin.

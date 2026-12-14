@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Game;
 use App\Models\Genre;
 use App\Models\Platform;
+use App\Models\UserGame;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -65,12 +66,24 @@ class GameController extends Controller
         ]);
     }
 
-    public function show(Game $game): View
+    public function show(Request $request, Game $game): View
     {
         $game->load('genres', 'platforms')
             ->loadCount('reviews')
             ->loadAvg('reviews', 'rating');
 
-        return view('games.show', compact('game'));
+        $user = $request->user();
+
+        if (! $user) {
+            // After logging in from this page, come back to this game.
+            redirect()->setIntendedUrl($request->fullUrl());
+        }
+
+        return view('games.show', [
+            'game' => $game,
+            'statuses' => UserGame::STATUSES,
+            // The user's backlog entry for this game, or null.
+            'entry' => $user?->userGames()->where('game_id', $game->id)->first(),
+        ]);
     }
 }

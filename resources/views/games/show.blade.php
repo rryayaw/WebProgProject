@@ -49,6 +49,53 @@
             </dl>
 
             <p class="lead fs-6" style="white-space: pre-line">{{ $game->description }}</p>
+
+            @auth
+                <div class="card shadow-sm mt-4" style="max-width: 32rem">
+                    <div class="card-body">
+                        <h2 class="h6 mb-3">Your backlog</h2>
+
+                        <form method="POST" action="{{ route('backlog.store') }}" class="d-flex gap-2">
+                            @csrf
+                            <input type="hidden" name="game_id" value="{{ $game->id }}">
+                            <label for="status" class="visually-hidden">Status</label>
+                            <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
+                                @foreach ($statuses as $status)
+                                    <option value="{{ $status }}" @selected(old('status', $entry?->status ?? 'wishlist') === $status)>{{ ucfirst($status) }}</option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="btn btn-primary text-nowrap">
+                                {{ $entry ? 'Update' : 'Add to backlog' }}
+                            </button>
+                        </form>
+                        @error('status')
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+
+                        @if ($entry)
+                            <div class="d-flex justify-content-between align-items-center mt-3 small text-muted">
+                                <span>
+                                    {{ $entry->hours_played }} {{ Str::plural('hour', $entry->hours_played) }} played
+                                    @if ($entry->finished_at)
+                                        · finished {{ $entry->finished_at->format('j M Y') }}
+                                    @endif
+                                </span>
+                                <form method="POST" action="{{ route('backlog.destroy', $entry) }}"
+                                      onsubmit="return confirm('Remove this game from your backlog?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0">Remove</button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @else
+                <div class="alert alert-light border mt-4" style="max-width: 32rem">
+                    <a href="{{ route('login') }}">Log in</a> or <a href="{{ route('register') }}">register</a>
+                    to add this game to your backlog and review it.
+                </div>
+            @endauth
         </div>
     </div>
 @endsection

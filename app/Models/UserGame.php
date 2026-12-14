@@ -24,6 +24,20 @@ class UserGame extends Model
         'finished_at',
     ];
 
+    /**
+     * Whenever an entry is saved as "finished" without a finish date,
+     * use today. Runs for every save, so the game page, the backlog page
+     * and seeders all follow the same rule.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (UserGame $entry) {
+            if ($entry->status === 'finished' && $entry->finished_at === null) {
+                $entry->finished_at = today();
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [

@@ -1102,3 +1102,188 @@
     color: var(--gt-text-subtle);
     font-size: 0.6875rem;
 }
+
+/* ===================== Auth ===================== */
+
+.gt-auth {
+    display: grid;
+    min-height: calc(100vh - var(--gt-header-h));
+}
+
+@media (min-width: 992px) {
+    .gt-auth { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+}
+
+.gt-auth__art {
+    position: relative;
+    display: none;
+    overflow: hidden;
+    border-right: 1px solid var(--gt-border);
+    background: var(--gt-bg);
+}
+
+@media (min-width: 992px) {
+    .gt-auth__art { display: block; }
+}
+
+.gt-auth__wall {
+    position: absolute;
+    inset: -8% -12%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    transform: rotate(-8deg);
+    opacity: 0.55;
+}
+
+.gt-auth__wall img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--gt-radius);
+}
+
+.gt-auth__wall img:nth-child(4n + 2),
+.gt-auth__wall img:nth-child(4n + 4) { transform: translateY(-30%); }
+
+.gt-auth__art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(11, 13, 18, 0.2) 0%, rgba(11, 13, 18, 0.55) 50%, var(--gt-bg) 100%),
+        linear-gradient(90deg, transparent 60%, rgba(11, 13, 18, 0.8) 100%);
+}
+
+.gt-auth__quote {
+    position: absolute;
+    z-index: 1;
+    left: var(--gt-space-7);
+    bottom: var(--gt-space-7);
+    right: var(--gt-space-7);
+}
+
+.gt-auth__quote p {
+    margin: var(--gt-space-4) 0 0;
+    font-family: var(--gt-font-display);
+    font-size: clamp(2.5rem, 1.5rem + 2.5vw, 4rem);
+    font-weight: 700;
+    line-height: 0.95;
+}
+
+.gt-auth__panel {
+    display: grid;
+    place-items: center;
+    padding: var(--gt-space-7) var(--gt-gutter);
+}
+
+.gt-auth__card {
+    width: 100%;
+    max-width: 400px;
+}
+
+.gt-auth__title {
+    margin: 0 0 var(--gt-space-2);
+    font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3rem);
+}
+
+.gt-auth__lead {
+    margin: 0 0 var(--gt-space-6);
+    color: var(--gt-text-muted);
+}
+
+.gt-auth__switch {
+    margin: var(--gt-space-5) 0 0;
+    padding-top: var(--gt-space-5);
+    border-top: 1px solid var(--gt-border);
+    color: var(--gt-text-muted);
+    text-align: center;
+}
+
+.gt-auth__demo {
+    margin-top: var(--gt-space-4);
+    color: var(--gt-text-subtle);
+    font-size: var(--gt-text-xs);
+    text-align: center;
+}
+
+.gt-auth__demo summary {
+    display: inline-block;
+    cursor: pointer;
+    color: var(--gt-text-muted);
+    font-weight: 500;
+    border-radius: 4px;
+}
+.gt-auth__demo summary:hover { color: var(--gt-text); }
+.gt-auth__demo p { margin: var(--gt-space-2) 0 0; line-height: 1.7; }
+.gt-auth__demo code { color: var(--gt-text-muted); font-size: 0.95em; }
+
+/* ===================== Profile ===================== */
+
+.gt-profile-head {
+    display: flex;
+    align-items: center;
+    gap: var(--gt-space-5);
+    margin-bottom: var(--gt-space-7);
+    padding-bottom: var(--gt-space-6);
+    border-bottom: 1px solid var(--gt-border);
+}
+
+.gt-profile-head__name {
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+}
+
+.gt-profile-head__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0;
+    color: var(--gt-text-muted);
+    font-size: var(--gt-text-sm);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .gt-profile-head { gap: var(--gt-space-4); }
+    .gt-profile-head .gt-avatar { --gt-avatar-size: 56px; }
+}
+
+.gt-settings {
+    display: grid;
+    gap: var(--gt-space-7);
+    max-width: 1040px;
+}
+
+.gt-settings__row {
+    display: grid;
+    gap: var(--gt-space-4);
+}
+
+@media (min-width: 992px) {
+    .gt-settings__row {
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: var(--gt-space-7);
+    }
+}
+
+.gt-settings__row + .gt-settings__row {
+    padding-top: var(--gt-space-7);
+    border-top: 1px solid var(--gt-border);
+}
+
+.gt-settings__title {
+    margin: 0 0 var(--gt-space-2);
+    font-family: var(--gt-font-sans);
+    font-size: var(--gt-text-lg);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.gt-settings__intro p {
+    margin: 0;
+    color: var(--gt-text-muted);
+    font-size: var(--gt-text-sm);
+}

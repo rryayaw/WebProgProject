@@ -473,3 +473,6 @@ main:focus { outline: none; }
 
 /* Elements only needed when JavaScript is off (e.g. an "Apply" button). */
 .js [data-js-hidden] { display: none !important; }
+
+/* Lets flex/grid children shrink so long titles truncate instead of overflowing. */
+.min-w-0 { min-width: 0; }

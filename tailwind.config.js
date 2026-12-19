@@ -17,10 +17,37 @@ export default {
         './resources/**/*.js',
         './resources/**/*.vue',
     ],
+    // Tailwind is available for one-off utilities (tw-...). Its theme points
+    // at the design tokens in resources/css/tokens.css, so utilities and
+    // components can never drift apart.
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+                display: ['"Barlow Condensed"', ...defaultTheme.fontFamily.sans],
+            },
+            colors: {
+                ink: 'var(--gt-bg)',
+                surface: {
+                    1: 'var(--gt-surface-1)',
+                    2: 'var(--gt-surface-2)',
+                    3: 'var(--gt-surface-3)',
+                },
+                line: 'var(--gt-border)',
+                ember: 'var(--gt-accent)',
+                muted: 'var(--gt-text-muted)',
+                subtle: 'var(--gt-text-subtle)',
+                status: {
+                    wishlist: 'var(--gt-status-wishlist)',
+                    playing: 'var(--gt-status-playing)',
+                    finished: 'var(--gt-status-finished)',
+                    dropped: 'var(--gt-status-dropped)',
+                },
+            },
+            borderRadius: {
+                sm: '6px',
+                DEFAULT: '10px',
+                lg: '16px',
             },
         },
     },

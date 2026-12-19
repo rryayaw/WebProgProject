@@ -27,6 +27,13 @@ class DashboardController extends Controller
                 'finished' => $this->finishedPerMonth($user),
                 'genres' => $this->topGenres($user),
             ],
+            // A shelf of the latest finishes, shown with their covers.
+            'recentlyFinished' => $user->userGames()
+                ->with('game')
+                ->where('status', 'finished')
+                ->latest('finished_at')
+                ->take(6)
+                ->get(),
         ]);
     }
 

@@ -850,3 +850,255 @@
     box-shadow: inset 3px 0 0 var(--gt-s);
 }
 .gt-status-select:focus { box-shadow: inset 3px 0 0 var(--gt-s), 0 0 0 3px rgba(var(--gt-accent-rgb), 0.25); }
+
+/* ===================== Dashboard ===================== */
+
+.gt-wrap {
+    margin-bottom: var(--gt-space-7);
+}
+
+.gt-wrap__sentence {
+    max-width: 20ch;
+    margin: var(--gt-space-3) 0 var(--gt-space-4);
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+    line-height: 1;
+    color: var(--gt-text-muted);
+    font-weight: 600;
+}
+
+.gt-wrap__sentence em {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--gt-text);
+    background: linear-gradient(transparent 72%, rgba(var(--gt-accent-rgb), 0.45) 72%, rgba(var(--gt-accent-rgb), 0.45) 90%, transparent 90%);
+    padding-inline: 2px;
+}
+
+.gt-wrap__aside {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--gt-text-muted);
+    font-size: var(--gt-text-lg);
+}
+
+.gt-wrap__aside strong { color: var(--gt-text); font-weight: 600; }
+
+.gt-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gt-space-3);
+    margin: 0 0 var(--gt-space-5);
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 992px) {
+    .gt-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gt-space-4); }
+}
+
+.gt-tile {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: var(--gt-space-4);
+    border: 1px solid var(--gt-border);
+    border-radius: var(--gt-radius);
+    background: var(--gt-surface-1);
+}
+
+@media (min-width: 576px) {
+    .gt-tile { padding: var(--gt-space-5); }
+}
+
+.gt-tile__icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: var(--gt-space-3);
+    border-radius: var(--gt-radius-sm);
+    background: rgba(var(--gt-accent-rgb), 0.12);
+    color: var(--gt-accent);
+}
+
+.gt-tile.gt-s-finished .gt-tile__icon {
+    background: rgba(var(--gt-s-rgb), 0.14);
+    color: var(--gt-s);
+}
+
+.gt-tile__value {
+    font-family: var(--gt-font-display);
+    font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.005em;
+}
+
+.gt-tile__value small {
+    margin-left: 2px;
+    color: var(--gt-text-subtle);
+    font-size: 0.45em;
+    font-weight: 600;
+}
+
+.gt-tile__label {
+    color: var(--gt-text-muted);
+    font-size: var(--gt-text-sm);
+    font-weight: 500;
+}
+
+.gt-tile__note {
+    margin-top: 4px;
+    color: var(--gt-text-subtle);
+    font-size: var(--gt-text-xs);
+}
+
+.gt-dash-grid {
+    display: grid;
+    gap: var(--gt-space-4);
+}
+
+@media (min-width: 992px) {
+    .gt-dash-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+}
+
+.gt-dash-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gt-space-2);
+    margin-bottom: var(--gt-space-4);
+}
+
+.gt-dash-card__title {
+    margin: 0 0 var(--gt-space-4);
+    font-family: var(--gt-font-sans);
+    font-size: var(--gt-text-md);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+}
+
+.gt-dash-card__head .gt-dash-card__title { margin: 0; }
+
+.gt-chart { position: relative; }
+
+.gt-dash-card > .gt-panel__body { height: 100%; display: flex; flex-direction: column; }
+.gt-dash-card .gt-donut { flex: 1; }
+
+.gt-donut {
+    display: grid;
+    grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
+    gap: var(--gt-space-5);
+    align-items: center;
+}
+
+@media (max-width: 400px) {
+    .gt-donut { grid-template-columns: 1fr; justify-items: center; }
+    .gt-donut .gt-legend { width: 100%; }
+}
+
+.gt-donut__canvas {
+    position: relative;
+    width: 100%;
+    max-width: 200px;
+    aspect-ratio: 1;
+}
+
+.gt-donut__center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    pointer-events: none;
+}
+
+.gt-donut__center span {
+    font-family: var(--gt-font-display);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.gt-donut__center small {
+    color: var(--gt-text-subtle);
+    font-size: var(--gt-text-xs);
+}
+
+.gt-legend {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gt-legend__item {
+    display: grid;
+    grid-template-columns: 10px 1fr auto 3.2em;
+    align-items: center;
+    gap: var(--gt-space-3);
+    min-height: 36px;
+    font-size: var(--gt-text-sm);
+    border-bottom: 1px solid var(--gt-border);
+}
+.gt-legend__item:last-child { border-bottom: 0; }
+
+.gt-legend__swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--gt-s);
+}
+
+.gt-legend__label { color: var(--gt-text); text-decoration: none; font-weight: 500; }
+.gt-legend__label:hover { color: var(--gt-s); }
+.gt-legend__value { font-weight: 600; text-align: right; }
+.gt-legend__pct { color: var(--gt-text-subtle); font-size: var(--gt-text-xs); text-align: right; }
+
+/* Recently finished: small trophy shelf. */
+.gt-trophies {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gt-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 576px) {
+    .gt-trophies { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.gt-trophy { display: grid; gap: 4px; min-width: 0; }
+
+.gt-trophy__link {
+    display: grid;
+    gap: var(--gt-space-2);
+    color: var(--gt-text);
+    text-decoration: none;
+    border-radius: var(--gt-radius-sm);
+}
+
+.gt-trophy__link .gt-cover { transition: transform var(--gt-medium) var(--gt-ease); }
+.gt-trophy__link:hover .gt-cover,
+.gt-trophy__link:focus-visible .gt-cover { transform: translateY(-3px); }
+.gt-trophy__link:hover { color: #fff; }
+
+.gt-trophy__title {
+    font-size: var(--gt-text-xs);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gt-trophy__date {
+    color: var(--gt-text-subtle);
+    font-size: 0.6875rem;
+}

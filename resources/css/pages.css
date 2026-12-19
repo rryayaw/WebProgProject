@@ -747,3 +747,106 @@
 @media (min-width: 992px) {
     .gt-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gt-space-4); }
 }
+
+/* ===================== Backlog ===================== */
+
+.gt-shelf {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--gt-border);
+    border-radius: var(--gt-radius);
+    background: var(--gt-surface-1);
+}
+
+.gt-shelf__row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    grid-template-areas:
+        'cover info remove'
+        'form form form'
+        'error error error';
+    gap: var(--gt-space-3) var(--gt-space-4);
+    align-items: center;
+    padding: var(--gt-space-4);
+    transition: background-color var(--gt-fast) ease;
+}
+
+.gt-shelf__row + .gt-shelf__row { border-top: 1px solid var(--gt-border); }
+.gt-shelf__row:hover { background: rgba(255, 255, 255, 0.02); }
+.gt-shelf__row.has-error { background: rgba(var(--gt-danger-rgb), 0.05); }
+
+@media (min-width: 768px) {
+    .gt-shelf__row {
+        grid-template-columns: 56px minmax(0, 1fr) auto auto;
+        grid-template-areas:
+            'cover info form remove'
+            'cover error error error';
+        padding: var(--gt-space-3) var(--gt-space-5);
+    }
+}
+
+.gt-shelf__cover { grid-area: cover; display: block; }
+.gt-shelf__info { grid-area: info; min-width: 0; }
+.gt-shelf__form { grid-area: form; }
+.gt-shelf__remove { grid-area: remove; justify-self: end; }
+.gt-shelf__error { grid-area: error; margin-top: 0; }
+
+.gt-shelf__title {
+    margin: 0 0 6px;
+    font-family: var(--gt-font-sans);
+    font-size: var(--gt-text-md);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gt-shelf__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--gt-space-3);
+    margin: 0;
+    color: var(--gt-text-subtle);
+    font-size: var(--gt-text-xs);
+}
+
+.gt-shelf__form {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--gt-space-2);
+}
+
+.gt-shelf__field { display: grid; gap: 4px; }
+.gt-shelf__field--status { flex: 1 1 auto; }
+
+.gt-shelf__label {
+    color: var(--gt-text-subtle);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.gt-shelf__form .gt-input-unit { width: 92px; }
+.gt-shelf__save { min-height: 36px; }
+
+@media (min-width: 768px) {
+    .gt-shelf__field--status { flex: 0 0 auto; }
+    .gt-status-select { width: 138px; }
+    /* Field labels are only needed once the row stacks; keep them for screen readers. */
+    .gt-shelf__label {
+        position: absolute !important;
+        width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+    }
+    .gt-shelf__form { align-items: center; }
+}
+
+/* A status select carries its status colour as a leading bar. */
+.gt-status-select {
+    box-shadow: inset 3px 0 0 var(--gt-s);
+}
+.gt-status-select:focus { box-shadow: inset 3px 0 0 var(--gt-s), 0 0 0 3px rgba(var(--gt-accent-rgb), 0.25); }

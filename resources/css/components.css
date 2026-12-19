@@ -1403,3 +1403,8 @@ html:not(.js) .collapse:not(.show) { display: block; }
 @media (max-width: 420px) {
     .gt-rate__opts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* Icon-only destructive buttons stay neutral until hovered or focused. */
+.btn-danger-ghost.btn-icon { --bs-btn-color: var(--gt-text-subtle); }
+.btn-danger-ghost.btn-icon:hover,
+.btn-danger-ghost.btn-icon:focus-visible { color: var(--gt-danger); }

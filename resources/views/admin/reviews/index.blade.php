@@ -3,48 +3,51 @@
 @section('title', 'Reviews · Admin · '.config('app.name'))
 
 @section('content')
-    <a href="{{ route('admin.index') }}" class="small text-decoration-none">&larr; Admin</a>
-    <h1 class="h3 mt-1 mb-1">Reviews</h1>
-    <p class="text-muted mb-4">Newest first. Delete anything that's spam or abusive.</p>
+    @include('admin._nav')
 
-    <form method="GET" action="{{ route('admin.reviews.index') }}" class="mb-3" style="max-width: 24rem">
-        <div class="input-group">
-            <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Search review text">
-            <button type="submit" class="btn btn-outline-secondary">Search</button>
+    <x-page-header title="Reviews">
+        Newest first. Delete anything that's spam or abusive.
+    </x-page-header>
+
+    <form method="GET" action="{{ route('admin.reviews.index') }}" role="search" class="gt-admin-search">
+        <div class="gt-search">
+            <x-icon name="search" size="18" class="gt-search__icon" />
+            <label for="review-q" class="visually-hidden">Search review text</label>
+            <input id="review-q" type="search" name="q" value="{{ $search }}" class="gt-search__input" placeholder="Search review text" data-search-primary>
         </div>
+        <button type="submit" class="btn btn-secondary">Search</button>
+        @if ($search !== '')
+            <a href="{{ route('admin.reviews.index') }}" class="btn btn-ghost">Clear</a>
+        @endif
     </form>
 
-    @forelse ($reviews as $review)
-        <div class="card shadow-sm mb-3">
-            <div class="card-body">
-                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-                    <div>
-                        <span class="badge text-bg-primary me-1">{{ $review->rating }}/10</span>
-                        <strong>{{ $review->game->title }}</strong>
-                        <div class="small text-muted">
-                            by {{ $review->user->name }} ({{ $review->user->email }})
-                            · {{ $review->created_at->diffForHumans() }}
-                        </div>
-                    </div>
-                    <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}"
-                          onsubmit="return confirm(@js("Delete this review by {$review->user->name}?"))">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                    </form>
-                </div>
-                <p class="card-text mt-2 mb-0">{{ $review->body }}</p>
-            </div>
+    @if ($reviews->isEmpty())
+        @if ($search !== '')
+            <x-empty-state icon="search" title="No reviews match “{{ $search }}”." compact>
+                <x-slot:actions><a href="{{ route('admin.reviews.index') }}" class="btn btn-secondary">Show all</a></x-slot:actions>
+            </x-empty-state>
+        @else
+            <x-empty-state icon="message" title="No reviews yet." compact>
+                Reviews people write on game pages show up here for moderation.
+            </x-empty-state>
+        @endif
+    @else
+        <div class="gt-review-list">
+            @foreach ($reviews as $review)
+                <x-review :review="$review" show-game heading-level="2">
+                    <x-slot:actions>
+                        <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}"
+                              onsubmit="return confirm(@js("Delete this review by {$review->user->name}?"))">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><x-icon name="trash" size="16" />Delete</button>
+                        </form>
+                    </x-slot:actions>
+                    <p class="gt-review__email">{{ $review->user->email }}</p>
+                </x-review>
+            @endforeach
         </div>
-    @empty
-        <div class="alert alert-light border">
-            @if ($search !== '')
-                No reviews match "{{ $search }}". <a href="{{ route('admin.reviews.index') }}">Show all</a>
-            @else
-                No reviews yet.
-            @endif
-        </div>
-    @endforelse
 
-    {{ $reviews->links() }}
+        {{ $reviews->links() }}
+    @endif
 @endsection

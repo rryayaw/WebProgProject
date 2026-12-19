@@ -4,55 +4,64 @@
 @section('title', $title.' · Admin · '.config('app.name'))
 
 @section('content')
-    <a href="{{ route('admin.index') }}" class="small text-decoration-none">&larr; Admin</a>
-    <h1 class="h3 mt-1 mb-4">{{ $title }}</h1>
+    @include('admin._nav')
 
-    <div class="row g-4">
-        <div class="col-lg-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="h6">Add a {{ $singular }}</h2>
-                    <form method="POST" action="{{ route($routePrefix.'.store') }}" novalidate>
-                        @csrf
-                        <div class="input-group has-validation">
-                            <input type="text" name="name" value="{{ old('name') }}" placeholder="Name"
-                                   class="form-control @error('name') is-invalid @enderror" required>
-                            <button type="submit" class="btn btn-primary">Add</button>
-                            @error('name')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </form>
-                </div>
+    <x-page-header :title="$title">
+        {{ $items->count() }} {{ Str::plural($singular, $items->count()) }}. Renaming one updates every game that uses it.
+    </x-page-header>
+
+    <div class="gt-admin-split gt-admin-split--terms">
+        <section class="gt-panel align-self-start" aria-labelledby="add-title">
+            <div class="gt-panel__body">
+                <h2 id="add-title" class="gt-panel__title mb-3">Add a {{ $singular }}</h2>
+                <form method="POST" action="{{ route($routePrefix.'.store') }}" novalidate>
+                    @csrf
+                    <label for="new-name" class="visually-hidden">Name</label>
+                    <div class="d-flex gap-2">
+                        <input id="new-name" type="text" name="name" value="{{ old('name') }}" placeholder="Name"
+                               class="form-control @error('name') is-invalid @enderror" required
+                               @error('name') aria-invalid="true" aria-describedby="new-name-error" @enderror>
+                        <button type="submit" class="btn btn-primary"><x-icon name="plus" size="18" />Add</button>
+                    </div>
+                    @error('name')
+                        <div id="new-name-error" class="gt-error">{{ $message }}</div>
+                    @enderror
+                </form>
             </div>
-        </div>
+        </section>
 
-        <div class="col-lg-8">
+        <div>
             @if ($items->isEmpty())
-                <div class="alert alert-light border">No {{ Str::plural($singular) }} yet. Add the first one on the left.</div>
+                <x-empty-state icon="tag" title="No {{ Str::plural($singular) }} yet." compact>
+                    Add the first one with the form.
+                </x-empty-state>
             @else
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle bg-body">
+                <div class="gt-panel">
+                    <table class="gt-table">
                         <thead>
                             <tr>
-                                <th>Name</th>
-                                <th class="text-end">Games</th>
-                                <th class="text-end">Actions</th>
+                                <th scope="col">Name</th>
+                                <th scope="col" class="is-num">Games</th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($items as $item)
                                 <tr>
-                                    <td>{{ $item->name }}</td>
-                                    <td class="text-end">{{ $item->games_count }}</td>
-                                    <td class="text-end text-nowrap">
-                                        <a href="{{ route($routePrefix.'.edit', $item) }}" class="btn btn-sm btn-outline-secondary">Rename</a>
-                                        <form method="POST" action="{{ route($routePrefix.'.destroy', $item) }}" class="d-inline"
-                                              onsubmit="return confirm(@js("Delete {$singular} \"{$item->name}\"? {$item->games_count} game(s) will lose it."))">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                                        </form>
+                                    <td class="fw-semibold">{{ $item->name }}</td>
+                                    <td class="is-num">{{ $item->games_count }}</td>
+                                    <td>
+                                        <div class="gt-table__actions">
+                                            <a href="{{ route($routePrefix.'.edit', $item) }}" class="btn btn-sm btn-secondary"><x-icon name="pencil" size="16" />Rename<span class="visually-hidden"> {{ $item->name }}</span></a>
+                                            <form method="POST" action="{{ route($routePrefix.'.destroy', $item) }}"
+                                                  onsubmit="return confirm(@js("Delete {$singular} \"{$item->name}\"? {$item->games_count} game(s) will lose it."))">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-danger-ghost btn-icon" aria-label="Delete {{ $item->name }}" title="Delete">
+                                                    <x-icon name="trash" size="16" />
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach

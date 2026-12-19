@@ -1,0 +1,155 @@
+/*
+ * Design tokens. Every colour, size and timing used by the site
+ * lives here; components refer to these names only.
+ */
+:root {
+    color-scheme: dark;
+
+    /* Surfaces: ink to raised. */
+    --gt-bg: #0b0d12;
+    --gt-surface-1: #12151c;
+    --gt-surface-2: #181c25;
+    --gt-surface-3: #212633;
+    --gt-border: #2a3040;
+    --gt-border-strong: #3a4256;
+
+    /* Text. */
+    --gt-text: #edeff4;
+    --gt-text-muted: #a3abbd;
+    --gt-text-subtle: #8790a4;
+
+    /* One accent: ember. */
+    --gt-accent: #ff7a3d;
+    --gt-accent-rgb: 255, 122, 61;
+    --gt-accent-hover: #ff9561;
+    --gt-accent-pressed: #ec6a2e;
+    --gt-on-accent: #1a0c04;
+
+    --gt-danger: #ff5c6c;
+    --gt-danger-rgb: 255, 92, 108;
+    --gt-success: #3dd68c;
+    --gt-success-rgb: 61, 214, 140;
+
+    /*
+     * Backlog statuses. Defined once: chips, tabs, the game page switcher
+     * and the dashboard charts (dashboard.js reads these) all use them.
+     */
+    --gt-status-wishlist: #6cb4ff;
+    --gt-status-wishlist-rgb: 108, 180, 255;
+    --gt-status-playing: #3dd68c;
+    --gt-status-playing-rgb: 61, 214, 140;
+    --gt-status-finished: #f4c152;
+    --gt-status-finished-rgb: 244, 193, 82;
+    --gt-status-dropped: #8e97ab;
+    --gt-status-dropped-rgb: 142, 151, 171;
+
+    /* Type. */
+    --gt-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --gt-font-display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', ui-sans-serif, sans-serif;
+
+    --gt-text-2xs: 0.75rem;     /* 12: eyebrows, tiny labels */
+    --gt-text-xs: 0.8125rem;    /* 13: captions, meta */
+    --gt-text-sm: 0.9375rem;    /* 15: compact UI */
+    --gt-text-md: 1rem;         /* 16: body */
+    --gt-text-lg: 1.25rem;      /* 20: h4, lead */
+    --gt-text-xl: 1.625rem;     /* 26: h3 (display) */
+    --gt-text-2xl: 2.25rem;     /* 36: h2 (display) */
+    --gt-text-3xl: 3rem;        /* 48: h1 (display) */
+    --gt-text-4xl: 4.5rem;      /* 72: hero (display) */
+
+    /* 4px spacing grid. */
+    --gt-space-1: 4px;
+    --gt-space-2: 8px;
+    --gt-space-3: 12px;
+    --gt-space-4: 16px;
+    --gt-space-5: 24px;
+    --gt-space-6: 32px;
+    --gt-space-7: 48px;
+    --gt-space-8: 64px;
+    --gt-space-9: 96px;
+
+    /* Radii: controls, covers/panels, feature panels, pills. */
+    --gt-radius-sm: 6px;
+    --gt-radius: 10px;
+    --gt-radius-lg: 16px;
+    --gt-radius-pill: 999px;
+
+    /* Elevation: popovers and a hovered poster. That's all. */
+    --gt-shadow-pop: 0 12px 32px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px var(--gt-border);
+    --gt-shadow-poster: 0 22px 40px -18px rgba(0, 0, 0, 0.9);
+
+    /* Motion. */
+    --gt-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --gt-fast: 120ms;
+    --gt-medium: 200ms;
+
+    /* Layout. */
+    --gt-header-h: 64px;
+    --gt-gutter: clamp(16px, 4vw, 40px);
+    --gt-max: 1360px;
+}
+
+/*
+ * Map the tokens onto Bootstrap 5.3's dark colour mode, so every Bootstrap
+ * component (forms, dropdowns, tables, collapse) inherits the theme.
+ * Declared after bootstrap.min.css, so these win at equal specificity.
+ */
+[data-bs-theme='dark'] {
+    --bs-body-font-family: var(--gt-font-sans);
+    --bs-body-font-size: var(--gt-text-md);
+    --bs-body-line-height: 1.6;
+    --bs-body-bg: var(--gt-bg);
+    --bs-body-bg-rgb: 11, 13, 18;
+    --bs-body-color: var(--gt-text);
+    --bs-body-color-rgb: 237, 239, 244;
+    --bs-emphasis-color: #ffffff;
+    --bs-emphasis-color-rgb: 255, 255, 255;
+    --bs-heading-color: var(--gt-text);
+    --bs-secondary-color: var(--gt-text-muted);
+    --bs-secondary-color-rgb: 163, 171, 189;
+    --bs-tertiary-color: var(--gt-text-subtle);
+    --bs-secondary-bg: var(--gt-surface-2);
+    --bs-secondary-bg-rgb: 24, 28, 37;
+    --bs-tertiary-bg: var(--gt-surface-1);
+    --bs-tertiary-bg-rgb: 18, 21, 28;
+    --bs-border-color: var(--gt-border);
+    --bs-border-color-translucent: rgba(255, 255, 255, 0.08);
+    --bs-border-radius: var(--gt-radius-sm);
+    --bs-border-radius-sm: var(--gt-radius-sm);
+    --bs-border-radius-lg: var(--gt-radius);
+    --bs-border-radius-xl: var(--gt-radius-lg);
+    --bs-border-radius-pill: var(--gt-radius-pill);
+
+    --bs-primary: var(--gt-accent);
+    --bs-primary-rgb: var(--gt-accent-rgb);
+    --bs-primary-text-emphasis: var(--gt-accent-hover);
+    --bs-primary-bg-subtle: rgba(var(--gt-accent-rgb), 0.12);
+    --bs-primary-border-subtle: rgba(var(--gt-accent-rgb), 0.4);
+    --bs-danger: var(--gt-danger);
+    --bs-danger-rgb: var(--gt-danger-rgb);
+    --bs-danger-text-emphasis: var(--gt-danger);
+    --bs-success: var(--gt-success);
+    --bs-success-rgb: var(--gt-success-rgb);
+
+    --bs-link-color: var(--gt-accent);
+    --bs-link-color-rgb: var(--gt-accent-rgb);
+    --bs-link-hover-color: var(--gt-accent-hover);
+    --bs-link-hover-color-rgb: 255, 149, 97;
+    --bs-link-decoration: none;
+
+    --bs-focus-ring-color: rgba(var(--gt-accent-rgb), 0.5);
+    --bs-form-invalid-color: var(--gt-danger);
+    --bs-form-invalid-border-color: var(--gt-danger);
+    --bs-form-valid-color: var(--gt-success);
+    --bs-form-valid-border-color: var(--gt-success);
+
+    --bs-code-color: var(--gt-accent-hover);
+    --bs-highlight-bg: rgba(var(--gt-accent-rgb), 0.25);
+    --bs-highlight-color: var(--gt-text);
+}
+
+@media (min-width: 768px) {
+    :root {
+        --gt-header-h: 68px;
+    }
+}

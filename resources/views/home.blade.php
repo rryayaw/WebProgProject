@@ -1,66 +1,139 @@
 @extends('layouts.app')
 
-@section('content')
-    <div class="p-4 p-md-5 mb-5 rounded-3 text-white bg-dark shadow-sm">
-        <h1 class="display-6 fw-bold">Track every game you play.</h1>
-        <p class="lead mb-4" style="max-width: 40rem">
-            Browse the catalog, keep a backlog of what you're playing and want to play,
-            rate and review games, and see your gaming stats at a glance.
-        </p>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('games.index') }}" class="btn btn-primary btn-lg">Browse games</a>
-            @auth
-                <a href="{{ route('dashboard') }}" class="btn btn-outline-light btn-lg">My dashboard</a>
-            @else
-                <a href="{{ route('register') }}" class="btn btn-outline-light btn-lg">Create an account</a>
-            @endauth
-        </div>
-    </div>
+@php
+    $user = auth()->user();
+    $spotlight = $trending->filter(fn ($game) => $game->cover_url)->take(3)->values();
+    $statusNotes = [
+        'wishlist' => 'Games you have your eye on.',
+        'playing' => 'What is on the screen right now.',
+        'finished' => 'Credits rolled. Score it.',
+        'dropped' => 'Not for you, and that is fine.',
+    ];
+@endphp
 
-    <section class="mb-5">
-        <div class="d-flex justify-content-between align-items-baseline mb-3">
-            <h2 class="h4 mb-0">Trending this month</h2>
-            <a href="{{ route('games.index') }}" class="small">See all games &rarr;</a>
+@section('hero')
+    <section class="gt-home-hero" aria-labelledby="home-title">
+        @if ($spotlight->isNotEmpty())
+            <div class="gt-home-hero__backdrop" aria-hidden="true">
+                <img src="{{ $spotlight->first()->cover_url }}" alt="" decoding="async">
+            </div>
+        @endif
+
+        <div class="gt-container gt-home-hero__inner">
+            <div class="gt-home-hero__copy">
+                @auth
+                    <span class="gt-eyebrow gt-eyebrow--accent">Welcome back, {{ Str::before($user->name, ' ') ?: $user->name }}</span>
+                    <h1 id="home-title" class="gt-home-hero__title">Pick up where you left&nbsp;off.</h1>
+                    <p class="gt-home-hero__lead">See what's trending, read what people think, and keep your backlog honest.</p>
+                    <div class="gt-home-hero__actions">
+                        <a href="{{ route('dashboard') }}" class="btn btn-primary btn-lg"><x-icon name="chart" size="20" />My dashboard</a>
+                        <a href="{{ route('games.index') }}" class="btn btn-secondary btn-lg">Browse games</a>
+                    </div>
+                @else
+                    <span class="gt-eyebrow gt-eyebrow--accent">A logbook for players</span>
+                    <h1 id="home-title" class="gt-home-hero__title">Every game you play, remembered.</h1>
+                    <p class="gt-home-hero__lead">Keep a backlog of what you're playing and what's next, score what you finish, and watch your year in games add up.</p>
+                    <div class="gt-home-hero__actions">
+                        <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Create an account</a>
+                        <a href="{{ route('games.index') }}" class="btn btn-secondary btn-lg">Browse games<x-icon name="arrow-right" size="18" /></a>
+                    </div>
+                @endauth
+            </div>
+
+            @if ($spotlight->count() === 3)
+                <div class="gt-home-hero__fan" aria-hidden="true">
+                    @foreach ($spotlight as $game)
+                        <a href="{{ route('games.show', $game) }}" class="gt-home-hero__poster gt-home-hero__poster--{{ $loop->iteration }}" tabindex="-1">
+                            <x-cover :game="$game" decorative :eager="true" sizes="240px" />
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </section>
+@endsection
+
+@section('content')
+    @auth
+        @if ($playing->isNotEmpty())
+            <section class="gt-section" aria-labelledby="playing-title">
+                <div class="gt-section-head">
+                    <div>
+                        <span class="gt-eyebrow">From your backlog</span>
+                        <h2 id="playing-title" class="mt-1">Continue playing</h2>
+                    </div>
+                    <a href="{{ route('backlog.index', ['status' => 'playing']) }}" class="gt-more-link">All you're playing<x-icon name="arrow-right" size="16" /></a>
+                </div>
+                <ul class="gt-row">
+                    @foreach ($playing as $entry)
+                        <li><x-game-card :game="$entry->game" status="playing" /></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+    @endauth
+
+    <section class="gt-section" aria-labelledby="trending-title">
+        <div class="gt-section-head">
+            <div>
+                <span class="gt-eyebrow"><x-icon name="flame" size="14" />Most added in the last 30 days</span>
+                <h2 id="trending-title" class="mt-1">Trending this month</h2>
+            </div>
+            <a href="{{ route('games.index') }}" class="gt-more-link">See all games<x-icon name="arrow-right" size="16" /></a>
         </div>
 
         @if ($trending->isEmpty())
-            <p class="text-muted">No games in the catalog yet.</p>
+            <x-empty-state icon="gamepad" title="No games in the catalog yet." compact>
+                Once an admin adds games, the most popular ones show up here.
+            </x-empty-state>
         @else
-            <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3">
+            <ol class="gt-ranked">
                 @foreach ($trending as $game)
-                    <div class="col">
-                        <x-game-card :game="$game" />
-                    </div>
+                    <li class="gt-ranked__item">
+                        <span class="gt-ranked__num" aria-hidden="true">{{ $loop->iteration }}</span>
+                        <x-game-card :game="$game" class="gt-ranked__card" />
+                    </li>
                 @endforeach
-            </div>
+            </ol>
         @endif
     </section>
 
-    <section>
-        <h2 class="h4 mb-3">Latest reviews</h2>
+    @guest
+        <section class="gt-section gt-statusband" aria-labelledby="how-title">
+            <div class="gt-statusband__intro">
+                <h2 id="how-title">One shelf, four states.</h2>
+                <p class="gt-subtle mb-0">Log a game with one tap from its page. Move it along as you play.</p>
+            </div>
+            <ol class="gt-statusband__list">
+                @foreach ($statusNotes as $status => $note)
+                    <li class="gt-statusband__step gt-s-{{ $status }}">
+                        <x-status-badge :status="$status" />
+                        <span>{{ $note }}</span>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+    @endguest
+
+    <section class="gt-section" aria-labelledby="reviews-title">
+        <div class="gt-section-head">
+            <div>
+                <span class="gt-eyebrow"><x-icon name="message" size="14" />Fresh from the community</span>
+                <h2 id="reviews-title" class="mt-1">Latest reviews</h2>
+            </div>
+        </div>
 
         @if ($latestReviews->isEmpty())
-            <p class="text-muted">No reviews yet. Pick a game and be the first!</p>
+            <x-empty-state icon="message" title="No reviews yet." compact>
+                Pick a game you've played and be the first to score it.
+                <x-slot:actions>
+                    <a href="{{ route('games.index') }}" class="btn btn-secondary">Find a game</a>
+                </x-slot:actions>
+            </x-empty-state>
         @else
-            <div class="row row-cols-1 row-cols-md-2 g-3">
+            <div class="gt-feed">
                 @foreach ($latestReviews as $review)
-                    <div class="col">
-                        <div class="card h-100 shadow-sm">
-                            <div class="card-body d-flex gap-3">
-                                <a href="{{ route('games.show', $review->game) }}" class="flex-shrink-0" style="width: 56px">
-                                    @include('games._cover', ['game' => $review->game])
-                                </a>
-                                <div class="min-w-0">
-                                    <div class="d-flex flex-wrap align-items-center gap-2">
-                                        <span class="badge text-bg-primary">{{ $review->rating }}/10</span>
-                                        <a href="{{ route('games.show', $review->game) }}#reviews" class="fw-semibold text-body text-decoration-none">{{ $review->game->title }}</a>
-                                    </div>
-                                    <p class="mb-1 mt-2 small">{{ Str::limit($review->body, 160) }}</p>
-                                    <div class="small text-muted">{{ $review->user->name }} · {{ $review->created_at->diffForHumans() }}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <x-review :review="$review" show-game :excerpt="180" />
                 @endforeach
             </div>
         @endif

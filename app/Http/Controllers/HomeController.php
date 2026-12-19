@@ -31,6 +31,14 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        return view('home', compact('trending', 'latestReviews'));
+        // Logged-in users get a "Continue playing" row: what they're playing now.
+        $playing = auth()->user()?->userGames()
+            ->with('game.genres')
+            ->where('status', 'playing')
+            ->latest('updated_at')
+            ->take(6)
+            ->get() ?? collect();
+
+        return view('home', compact('trending', 'latestReviews', 'playing'));
     }
 }

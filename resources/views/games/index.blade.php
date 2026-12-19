@@ -2,64 +2,102 @@
 
 @section('title', 'Games · '.config('app.name'))
 
-@section('content')
-    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
-        <h1 class="h3 mb-0">Games</h1>
-        <span class="text-muted small">{{ $games->total() }} {{ Str::plural('game', $games->total()) }}</span>
-    </div>
+@php
+    $activeGenre = $genres->firstWhere('id', $filters['genre']);
+    $activePlatform = $platforms->firstWhere('id', $filters['platform']);
+    $hasFilters = $filters['q'] !== '' || $activeGenre || $activePlatform;
+    // Link to this page with one filter removed (and back to page 1).
+    $without = fn (string $key) => route('games.index', array_filter(
+        [...$filters, $key => null, 'sort' => $filters['sort'] === 'newest' ? null : $filters['sort']],
+        fn ($value) => $value !== null && $value !== '',
+    ));
+@endphp
 
-    <form method="GET" action="{{ route('games.index') }}" class="card card-body shadow-sm mb-4">
-        <div class="row g-2 align-items-end">
-            <div class="col-md-4">
-                <label for="q" class="form-label small mb-1">Search</label>
-                <input id="q" type="search" name="q" value="{{ $filters['q'] }}" class="form-control" placeholder="Game title">
+@section('content')
+    <x-page-header title="Games" eyebrow="Catalog">
+        Search by title, narrow it down by genre or platform, and sort the way you like.
+    </x-page-header>
+
+    <form method="GET" action="{{ route('games.index') }}" class="gt-filters" data-autosubmit role="search" aria-label="Filter games">
+        <div class="gt-filters__search">
+            <div class="gt-search gt-search--lg">
+                <x-icon name="search" size="20" class="gt-search__icon" />
+                <label for="q" class="visually-hidden">Search by title</label>
+                <input id="q" type="search" name="q" value="{{ $filters['q'] }}" class="gt-search__input"
+                       placeholder="Search by title" autocomplete="off" data-search-primary>
             </div>
-            <div class="col-6 col-md-2">
-                <label for="genre" class="form-label small mb-1">Genre</label>
-                <select id="genre" name="genre" class="form-select">
-                    <option value="">All</option>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+
+        <div class="gt-filters__row">
+            <div class="gt-filters__field">
+                <label for="genre" class="visually-hidden">Genre</label>
+                <select id="genre" name="genre" class="form-select @if ($activeGenre) is-set @endif">
+                    <option value="">All genres</option>
                     @foreach ($genres as $genre)
                         <option value="{{ $genre->id }}" @selected($filters['genre'] === $genre->id)>{{ $genre->name }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="col-6 col-md-2">
-                <label for="platform" class="form-label small mb-1">Platform</label>
-                <select id="platform" name="platform" class="form-select">
-                    <option value="">All</option>
+            <div class="gt-filters__field">
+                <label for="platform" class="visually-hidden">Platform</label>
+                <select id="platform" name="platform" class="form-select @if ($activePlatform) is-set @endif">
+                    <option value="">All platforms</option>
                     @foreach ($platforms as $platform)
                         <option value="{{ $platform->id }}" @selected($filters['platform'] === $platform->id)>{{ $platform->name }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="col-6 col-md-2">
-                <label for="sort" class="form-label small mb-1">Sort by</label>
+            <div class="gt-filters__field gt-filters__sort">
+                <label for="sort" class="gt-filters__sort-label"><x-icon name="sort" size="16" />Sort</label>
                 <select id="sort" name="sort" class="form-select">
                     @foreach ($sorts as $value => $label)
                         <option value="{{ $value }}" @selected($filters['sort'] === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="col-6 col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-grow-1">Apply</button>
-                <a href="{{ route('games.index') }}" class="btn btn-outline-secondary" title="Clear filters">Clear</a>
-            </div>
+            <button type="submit" class="btn btn-secondary" data-js-hidden>Apply</button>
         </div>
     </form>
 
+    <div class="gt-results-bar">
+        <p class="gt-results-bar__count mb-0" aria-live="polite">
+            <span class="gt-num">{{ $games->total() }} {{ Str::plural('game', $games->total()) }}</span>
+            @if ($hasFilters) <span class="gt-subtle">match</span> @endif
+        </p>
+
+        @if ($hasFilters)
+            <ul class="gt-chip-list" aria-label="Active filters">
+                @if ($filters['q'] !== '')
+                    <li><a href="{{ $without('q') }}" class="gt-chip gt-chip--active">“{{ $filters['q'] }}”
+                        <span class="gt-chip__remove"><x-icon name="x" size="14" /></span><span class="visually-hidden">(remove search)</span></a></li>
+                @endif
+                @if ($activeGenre)
+                    <li><a href="{{ $without('genre') }}" class="gt-chip gt-chip--active">{{ $activeGenre->name }}
+                        <span class="gt-chip__remove"><x-icon name="x" size="14" /></span><span class="visually-hidden">(remove genre filter)</span></a></li>
+                @endif
+                @if ($activePlatform)
+                    <li><a href="{{ $without('platform') }}" class="gt-chip gt-chip--active">{{ $activePlatform->name }}
+                        <span class="gt-chip__remove"><x-icon name="x" size="14" /></span><span class="visually-hidden">(remove platform filter)</span></a></li>
+                @endif
+                <li><a href="{{ route('games.index') }}" class="gt-chip">Clear all</a></li>
+            </ul>
+        @endif
+    </div>
+
     @if ($games->isEmpty())
-        <div class="text-center text-muted py-5">
-            <p class="fs-5 mb-2">No games match your filters.</p>
-            <a href="{{ route('games.index') }}" class="btn btn-outline-primary">Show all games</a>
-        </div>
+        <x-empty-state icon="search" title="No games match your filters.">
+            Try a shorter title, or remove a genre or platform filter.
+            <x-slot:actions>
+                <a href="{{ route('games.index') }}" class="btn btn-secondary">Show all games</a>
+            </x-slot:actions>
+        </x-empty-state>
     @else
-        <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3 mb-4">
+        <ul class="gt-poster-grid">
             @foreach ($games as $game)
-                <div class="col">
-                    @include('games._card')
-                </div>
+                <li><x-game-card :game="$game" heading-level="2" :eager="$loop->index < 6" /></li>
             @endforeach
-        </div>
+        </ul>
 
         {{ $games->links() }}
     @endif

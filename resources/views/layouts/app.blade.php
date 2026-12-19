@@ -55,18 +55,21 @@
                     </ul>
                 </nav>
 
+                {{-- The catalog has its own big search field, so the header one steps aside there. --}}
+                @unless (request()->routeIs('games.index'))
                 <form method="GET" action="{{ route('games.index') }}" role="search" class="gt-header__search d-none d-md-block">
                     <div class="gt-search">
                         <x-icon name="search" size="18" class="gt-search__icon" />
                         <label for="header-search" class="visually-hidden">Search games</label>
                         <input id="header-search" type="search" name="q" class="gt-search__input"
                                placeholder="Search games" autocomplete="off" data-search-shortcut
-                               value="{{ request()->routeIs('games.index') && is_string(request('q')) ? request('q') : '' }}">
+                               >
                         <kbd class="gt-search__kbd" aria-hidden="true">/</kbd>
                     </div>
                 </form>
+                @endunless
 
-                <div class="gt-header__actions ms-auto ms-md-0">
+                <div class="gt-header__actions ms-auto @unless (request()->routeIs('games.index')) ms-md-0 @endunless">
                     @guest
                         <a href="{{ route('login') }}" class="btn btn-ghost d-none d-sm-inline-flex">Log in</a>
                         <a href="{{ route('register') }}" class="btn btn-primary d-none d-sm-inline-flex">Sign up</a>

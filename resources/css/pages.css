@@ -1,1 +1,89 @@
 /* Page-specific layout. Shared pieces live in components.css. */
+
+/* ===================== Catalog ===================== */
+
+.gt-filters {
+    display: grid;
+    gap: var(--gt-space-3);
+    margin-bottom: var(--gt-space-5);
+}
+
+.gt-filters__search {
+    display: flex;
+    gap: var(--gt-space-2);
+}
+
+.gt-search--lg .gt-search__input {
+    height: 48px;
+    padding-left: 44px;
+    border-radius: var(--gt-radius-sm);
+    font-size: var(--gt-text-md);
+}
+.gt-search--lg .gt-search__icon { left: 14px; }
+.gt-filters__search .btn { min-height: 48px; padding-inline: 1.25rem; }
+
+.gt-filters__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gt-space-2);
+}
+
+.gt-filters__sort {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--gt-space-2);
+}
+
+.gt-filters__sort-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    color: var(--gt-text-muted);
+    font-size: var(--gt-text-sm);
+    font-weight: 500;
+}
+
+@media (min-width: 768px) {
+    .gt-filters__row {
+        grid-template-columns: minmax(0, 220px) minmax(0, 220px) 1fr auto;
+        align-items: center;
+    }
+    .gt-filters__sort {
+        grid-column: auto;
+        justify-self: end;
+    }
+    .gt-filters__sort .form-select { width: 190px; }
+}
+
+@media (min-width: 992px) {
+    .gt-filters {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+    }
+    .gt-filters__row { grid-template-columns: 200px 200px auto auto; }
+    .gt-filters__sort { justify-self: start; margin-left: var(--gt-space-3); }
+}
+
+.form-select.is-set {
+    border-color: rgba(var(--gt-accent-rgb), 0.6);
+    background-color: rgba(var(--gt-accent-rgb), 0.08);
+}
+
+.gt-results-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gt-space-3) var(--gt-space-4);
+    min-height: 32px;
+    margin-bottom: var(--gt-space-5);
+    padding-bottom: var(--gt-space-4);
+    border-bottom: 1px solid var(--gt-border);
+}
+
+.gt-results-bar__count {
+    color: var(--gt-text);
+    font-size: var(--gt-text-sm);
+    font-weight: 600;
+}

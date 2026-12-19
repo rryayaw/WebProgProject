@@ -2,11 +2,12 @@
     A poster card for grids and rows. Expects $game with genres, reviews_count
     and reviews_avg_rating loaded. The title link covers the whole card.
 --}}
-@props(['game', 'headingLevel' => 3, 'status' => null])
+@props(['game', 'headingLevel' => 3, 'status' => null, 'eager' => false])
 
 <article {{ $attributes->merge(['class' => 'gt-poster']) }}>
     <div class="gt-poster__media">
-        <x-cover :game="$game" decorative />
+        <x-cover :game="$game" decorative :eager="$eager"
+                 sizes="(min-width: 1200px) 210px, (min-width: 768px) 25vw, (min-width: 576px) 33vw, 50vw" />
         @if ($game->reviews_count > 0)
             <x-score class="gt-poster__badge" :value="round((float) $game->reviews_avg_rating, 1)" solid
                      label="Average rating" />

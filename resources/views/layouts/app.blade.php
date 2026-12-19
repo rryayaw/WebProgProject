@@ -71,8 +71,10 @@
 
                 <div class="gt-header__actions ms-auto @unless (request()->routeIs('games.index')) ms-md-0 @endunless">
                     @guest
-                        <a href="{{ route('login') }}" class="btn btn-ghost d-none d-sm-inline-flex">Log in</a>
-                        <a href="{{ route('register') }}" class="btn btn-primary d-none d-sm-inline-flex">Sign up</a>
+                        <a href="{{ route('login') }}" class="btn btn-ghost d-none d-sm-inline-flex @if (request()->routeIs('login')) active @endif"
+                           @if (request()->routeIs('login')) aria-current="page" @endif>Log in</a>
+                        <a href="{{ route('register') }}" class="btn btn-primary d-none d-sm-inline-flex"
+                           @if (request()->routeIs('register')) aria-current="page" @endif>Sign up</a>
                     @else
                         <div class="dropdown d-none d-lg-block">
                             <button type="button" class="gt-user-toggle dropdown-toggle" data-bs-toggle="dropdown"

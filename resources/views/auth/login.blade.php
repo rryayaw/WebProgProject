@@ -3,7 +3,18 @@
 @section('title', 'Log in · '.config('app.name'))
 
 @section('hero')
-    <x-auth-shell title="Log in" lead="Welcome back. Your backlog is where you left it.">
+    @php
+        // Sent here from a members-only page (backlog, dashboard, profile...)? Say so.
+        $intended = (string) session('url.intended');
+        $lead = match (true) {
+            str_contains($intended, '/backlog') => 'Log in to see your backlog.',
+            str_contains($intended, '/dashboard') => 'Log in to see your stats.',
+            str_contains($intended, '/admin') => 'Log in with an admin account to manage the catalog.',
+            str_contains($intended, '/games/') => "Log in and we'll take you back to that game.",
+            default => 'Welcome back. Your backlog is where you left it.',
+        };
+    @endphp
+    <x-auth-shell title="Log in" :lead="$lead">
         <form method="POST" action="{{ route('login') }}" novalidate>
             @csrf
 

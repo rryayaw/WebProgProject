@@ -1572,3 +1572,6 @@
 @media (max-width: 991.98px) {
     .gt-cover-preview { max-width: 160px; }
 }
+
+.gt-trophy__date time,
+.gt-trophy__date .gt-num { white-space: nowrap; }

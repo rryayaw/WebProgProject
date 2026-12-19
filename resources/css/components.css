@@ -1191,3 +1191,215 @@ a.gt-page-btn:hover { background: var(--gt-surface-2); color: var(--gt-text); }
 }
 
 .gt-scroller > * { scroll-snap-align: start; }
+
+.gt-avatar--xs { --gt-avatar-size: 20px; font-size: 0.5625rem; }
+
+/* Without JS, collapsible regions (mobile menu, review editor) stay open. */
+html:not(.js) .collapse:not(.show) { display: block; }
+
+/* ---------- Review ---------- */
+
+.gt-review {
+    display: flex;
+    gap: var(--gt-space-4);
+    padding: var(--gt-space-5);
+    border: 1px solid var(--gt-border);
+    border-radius: var(--gt-radius);
+    background: var(--gt-surface-1);
+}
+
+.gt-review--mine {
+    border-color: rgba(var(--gt-accent-rgb), 0.35);
+    background:
+        linear-gradient(90deg, rgba(var(--gt-accent-rgb), 0.07), transparent 60%),
+        var(--gt-surface-1);
+    box-shadow: inset 3px 0 0 var(--gt-accent);
+}
+
+.gt-review__cover {
+    flex-shrink: 0;
+    width: 64px;
+}
+
+.gt-review__main {
+    flex: 1;
+    min-width: 0;
+}
+
+.gt-review__head {
+    display: flex;
+    align-items: center;
+    gap: var(--gt-space-3);
+}
+
+.gt-review--with-game .gt-review__head { align-items: flex-start; }
+
+.gt-review__who {
+    flex: 1;
+    min-width: 0;
+}
+
+.gt-review__game {
+    margin: 0 0 4px;
+    font-family: var(--gt-font-sans);
+    font-size: var(--gt-text-md);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+}
+
+.gt-review__byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    margin: 0;
+    font-size: var(--gt-text-sm);
+    line-height: 1.35;
+}
+
+.gt-review__author {
+    color: var(--gt-text);
+    font-weight: 600;
+}
+
+.gt-review__date {
+    color: var(--gt-text-subtle);
+    font-size: var(--gt-text-xs);
+}
+
+.gt-review__score { flex-shrink: 0; }
+
+.gt-review__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--gt-space-1);
+    flex-shrink: 0;
+}
+
+.gt-review__body {
+    margin: var(--gt-space-3) 0 0;
+    max-width: 68ch;
+    color: var(--gt-text-muted);
+    line-height: 1.65;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.gt-review--mine .gt-review__body { color: var(--gt-text); }
+
+/* Clamp long reviews once JS can offer "Read more". */
+.js .gt-review__body[data-clamp]:not(.is-open) {
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.gt-clamp-toggle {
+    margin-top: var(--gt-space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gt-accent);
+    font-size: var(--gt-text-sm);
+    font-weight: 600;
+}
+.gt-clamp-toggle:hover { color: var(--gt-accent-hover); text-decoration: underline; }
+
+.gt-review__edit {
+    margin-top: var(--gt-space-5);
+    padding-top: var(--gt-space-5);
+    border-top: 1px solid var(--gt-border);
+}
+
+.gt-review-list {
+    display: grid;
+    gap: var(--gt-space-3);
+}
+
+@media (max-width: 575.98px) {
+    .gt-review { padding: var(--gt-space-4); gap: var(--gt-space-3); }
+    .gt-review__head { flex-wrap: wrap; }
+    .gt-review__actions { width: 100%; order: 5; }
+    .gt-review__cover { width: 52px; }
+}
+
+/* ---------- Rating picker (1-10 radio group) ---------- */
+
+.gt-rate {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.gt-rate__opts {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 480px;
+}
+
+.gt-rate__opt {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+.gt-rate__opt input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.gt-rate__num {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border: 1px solid var(--gt-border-strong);
+    border-radius: var(--gt-radius-sm);
+    background: var(--gt-surface-2);
+    color: var(--gt-text-muted);
+    font-family: var(--gt-font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--gt-fast) ease, border-color var(--gt-fast) ease, color var(--gt-fast) ease;
+}
+
+.gt-rate__opt:hover .gt-rate__num { border-color: #4a536a; color: var(--gt-text); }
+
+/* Without JS only the chosen number lights up; with JS everything up to it does. */
+.gt-rate__opt input:checked + .gt-rate__num,
+.gt-rate.is-enhanced .gt-rate__opt.is-filled .gt-rate__num {
+    border-color: var(--gt-accent);
+    background: rgba(var(--gt-accent-rgb), 0.16);
+    color: var(--gt-text);
+}
+
+.gt-rate__opt input:checked + .gt-rate__num {
+    background: var(--gt-accent);
+    color: var(--gt-on-accent);
+}
+
+.gt-rate__opt input:focus-visible + .gt-rate__num {
+    outline: 2px solid var(--gt-accent);
+    outline-offset: 2px;
+}
+
+.gt-rate.is-invalid .gt-rate__num { border-color: rgba(var(--gt-danger-rgb), 0.6); }
+
+.gt-rate__output {
+    min-height: 1.4em;
+    margin: var(--gt-space-2) 0 0;
+    color: var(--gt-text-subtle);
+    font-size: var(--gt-text-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+    .gt-rate__opts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

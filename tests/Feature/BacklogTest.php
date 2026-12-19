@@ -56,7 +56,9 @@ class BacklogTest extends TestCase
         $this->actingAs($entry->user)->get("/games/{$entry->game->slug}")
             ->assertSee('Your backlog')
             ->assertSee('12 hours played')
-            ->assertSee('<option value="playing" selected', false);
+            // The status switcher marks the current status as the pressed segment.
+            ->assertSee('name="status" value="playing" aria-pressed="true"', false)
+            ->assertSee('name="status" value="wishlist" aria-pressed="false"', false);
     }
 
     public function test_finishing_a_game_sets_finished_at_to_today_only_when_empty(): void

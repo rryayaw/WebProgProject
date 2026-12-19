@@ -1,164 +1,294 @@
 @extends('layouts.app')
 
 @section('title', $game->title.' · '.config('app.name'))
+@section('description', Str::limit($game->description, 155))
 
-@section('content')
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb small">
-            <li class="breadcrumb-item"><a href="{{ route('games.index') }}">Games</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ $game->title }}</li>
-        </ol>
-    </nav>
+@php
+    $average = $game->reviews_count > 0 ? round((float) $game->reviews_avg_rating, 1) : null;
+    $allReviews = $otherReviews->concat($myReview ? [$myReview] : []);
+    // How many reviews gave each score, 1..10, for the histogram.
+    $distribution = collect(range(1, 10))->mapWithKeys(fn ($score) => [$score => $allReviews->where('rating', $score)->count()]);
+    $tallest = max(1, $distribution->max());
+    $statusIcons = ['wishlist' => 'bookmark', 'playing' => 'play', 'finished' => 'trophy', 'dropped' => 'x-circle'];
+@endphp
 
-    <div class="row g-4">
-        <div class="col-sm-5 col-md-4 col-lg-3">
-            @include('games._cover')
+@section('hero')
+    <section class="gt-game-hero" aria-labelledby="game-title">
+        {{-- The cover, blurred and darkened, as a backdrop. --}}
+        <div class="gt-game-hero__backdrop" aria-hidden="true"
+             @unless ($game->cover_url) style="--gt-cover-hue: {{ hexdec(substr(md5($game->title), 0, 6)) % 360 }}" @endunless>
+            @if ($game->cover_url)
+                <img src="{{ $game->cover_url }}" alt="" decoding="async">
+            @endif
         </div>
 
-        <div class="col">
-            <h1 class="h2 mb-1">{{ $game->title }}</h1>
-            <p class="text-muted">{{ $game->release_year }}</p>
+        <div class="gt-container gt-game-hero__inner">
+            <nav aria-label="Breadcrumb" class="gt-crumbs">
+                <ol>
+                    <li><a href="{{ route('games.index') }}">Games</a></li>
+                    <li aria-current="page">{{ $game->title }}</li>
+                </ol>
+            </nav>
 
-            <div class="d-flex align-items-center gap-2 mb-3">
-                @if ($game->reviews_count > 0)
-                    <span class="badge text-bg-primary fs-6">{{ number_format($game->reviews_avg_rating, 1) }}/10</span>
-                    <span class="text-muted">from {{ $game->reviews_count }} {{ Str::plural('review', $game->reviews_count) }}</span>
-                @else
-                    <span class="text-muted">No reviews yet</span>
-                @endif
-            </div>
+            <div class="gt-game-hero__grid">
+                <div class="gt-game-hero__cover">
+                    <x-cover :game="$game" eager sizes="(min-width: 992px) 300px, 140px" />
+                </div>
 
-            <dl class="row mb-3">
-                <dt class="col-sm-3 col-lg-2">Genres</dt>
-                <dd class="col-sm-9 col-lg-10">
-                    @forelse ($game->genres as $genre)
-                        <a href="{{ route('games.index', ['genre' => $genre->id]) }}" class="badge text-bg-light border text-decoration-none">{{ $genre->name }}</a>
-                    @empty
-                        <span class="text-muted">None</span>
-                    @endforelse
-                </dd>
+                <div class="gt-game-hero__head">
+                    <p class="gt-game-hero__kicker">
+                        <span class="gt-num">{{ $game->release_year }}</span>
+                        @foreach ($game->genres as $genre)
+                            <span aria-hidden="true">·</span>
+                            <a href="{{ route('games.index', ['genre' => $genre->id]) }}">{{ $genre->name }}</a>
+                        @endforeach
+                    </p>
+                    <h1 id="game-title" class="gt-game-hero__title">{{ $game->title }}</h1>
 
-                <dt class="col-sm-3 col-lg-2">Platforms</dt>
-                <dd class="col-sm-9 col-lg-10">
-                    @forelse ($game->platforms as $platform)
-                        <a href="{{ route('games.index', ['platform' => $platform->id]) }}" class="badge text-bg-light border text-decoration-none">{{ $platform->name }}</a>
-                    @empty
-                        <span class="text-muted">None</span>
-                    @endforelse
-                </dd>
-            </dl>
-
-            <p class="lead fs-6" style="white-space: pre-line">{{ $game->description }}</p>
-
-            @auth
-                <div class="card shadow-sm mt-4" style="max-width: 32rem">
-                    <div class="card-body">
-                        <h2 class="h6 mb-3">Your backlog</h2>
-
-                        <form method="POST" action="{{ route('backlog.store') }}" class="d-flex gap-2">
-                            @csrf
-                            <input type="hidden" name="game_id" value="{{ $game->id }}">
-                            <label for="status" class="visually-hidden">Status</label>
-                            <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
-                                @foreach ($statuses as $status)
-                                    <option value="{{ $status }}" @selected(old('status', $entry?->status ?? 'wishlist') === $status)>{{ ucfirst($status) }}</option>
-                                @endforeach
-                            </select>
-                            <button type="submit" class="btn btn-primary text-nowrap">
-                                {{ $entry ? 'Update' : 'Add to backlog' }}
-                            </button>
-                        </form>
-                        @error('status')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
-                        @enderror
-
-                        @if ($entry)
-                            <div class="d-flex justify-content-between align-items-center mt-3 small text-muted">
-                                <span>
-                                    {{ $entry->hours_played }} {{ Str::plural('hour', $entry->hours_played) }} played
-                                    @if ($entry->finished_at)
-                                        · finished {{ $entry->finished_at->format('j M Y') }}
-                                    @endif
-                                </span>
-                                <form method="POST" action="{{ route('backlog.destroy', $entry) }}"
-                                      onsubmit="return confirm('Remove this game from your backlog?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0">Remove</button>
-                                </form>
+                    <div class="gt-game-rating">
+                        @if ($average !== null)
+                            <span class="gt-game-rating__value" aria-hidden="true">{{ number_format($average, 1) }}</span>
+                            <div class="gt-game-rating__detail">
+                                <x-rating-meter :value="$average" />
+                                <p class="mb-0"><span class="gt-num">{{ number_format($average, 1) }}/10</span> average
+                                    <span class="gt-subtle">· <a href="#reviews" class="gt-link-quiet">from {{ $game->reviews_count }} {{ Str::plural('review', $game->reviews_count) }}</a></span></p>
+                            </div>
+                        @else
+                            <span class="gt-game-rating__value is-empty" aria-hidden="true">–</span>
+                            <div class="gt-game-rating__detail">
+                                <x-rating-meter :value="0" />
+                                <p class="mb-0 gt-subtle">No reviews yet</p>
                             </div>
                         @endif
                     </div>
                 </div>
-            @else
-                <div class="alert alert-light border mt-4" style="max-width: 32rem">
-                    <a href="{{ route('login') }}">Log in</a> or <a href="{{ route('register') }}">register</a>
-                    to add this game to your backlog and review it.
-                </div>
-            @endauth
-        </div>
-    </div>
 
-    <section id="reviews" class="mt-5" style="max-width: 48rem">
-        <h2 class="h4 mb-3">Reviews <span class="text-muted fs-6">({{ $game->reviews_count }})</span></h2>
+                <div class="gt-game-hero__body">
+                    <p class="gt-game-hero__desc">{{ $game->description }}</p>
 
-        @auth
-            @if ($myReview)
-                <div class="card border-primary shadow-sm mb-4">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <div>
-                                <span class="badge text-bg-primary me-1">{{ $myReview->rating }}/10</span>
-                                <strong>Your review</strong>
-                                <span class="small text-muted">· {{ $myReview->created_at->diffForHumans() }}</span>
+                    @auth
+                        <section class="gt-log" aria-labelledby="log-title">
+                            <div class="gt-log__head">
+                                <h2 id="log-title" class="gt-log__title">{{ $entry ? 'Your backlog' : 'Add to your backlog' }}</h2>
+                                @if ($entry)
+                                    <form method="POST" action="{{ route('backlog.destroy', $entry) }}"
+                                          onsubmit="return confirm('Remove this game from your backlog?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger-ghost"><x-icon name="trash" size="16" />Remove</button>
+                                    </form>
+                                @endif
                             </div>
-                            <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-sm btn-outline-secondary"
-                                        data-bs-toggle="collapse" data-bs-target="#edit-review"
-                                        aria-expanded="{{ $errors->review->any() ? 'true' : 'false' }}" aria-controls="edit-review">Edit</button>
-                                <form method="POST" action="{{ route('reviews.destroy', $myReview) }}"
-                                      onsubmit="return confirm('Delete your review?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                                </form>
-                            </div>
+
+                            {{-- One tap logs the game: each segment submits its own status. --}}
+                            <form method="POST" action="{{ route('backlog.store') }}">
+                                @csrf
+                                <input type="hidden" name="game_id" value="{{ $game->id }}">
+                                <div class="gt-switch" role="group" aria-labelledby="log-title">
+                                    @foreach ($statuses as $status)
+                                        @php($isCurrent = $entry?->status === $status)
+                                        <button type="submit" name="status" value="{{ $status }}" aria-pressed="{{ $isCurrent ? 'true' : 'false' }}"
+                                                class="gt-switch__btn gt-s-{{ $status }}">
+                                            <x-icon :name="$isCurrent ? 'check' : $statusIcons[$status]" size="18" />{{ ucfirst($status) }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </form>
+                            @error('status')
+                                <div class="gt-error" role="alert">{{ $message }}</div>
+                            @enderror
+
+                            @if ($entry)
+                                @php($bag = $errors->getBag("entry{$entry->id}"))
+                                <div class="gt-log__meta">
+                                    <span><x-icon name="clock" size="16" /><span class="gt-num">{{ $entry->hours_played }} {{ Str::plural('hour', $entry->hours_played) }} played</span></span>
+                                    @if ($entry->finished_at)
+                                        <span><x-icon name="trophy" size="16" />Finished <time datetime="{{ $entry->finished_at->toDateString() }}">{{ $entry->finished_at->format('j M Y') }}</time></span>
+                                    @endif
+                                    @if ($myReview)
+                                        <span><x-icon name="star" size="16" />You scored it <span class="gt-num">{{ $myReview->rating }}/10</span></span>
+                                    @endif
+                                </div>
+
+                                <details class="gt-log__hours" @if ($bag->any()) open @endif>
+                                    <summary>Update hours played</summary>
+                                    <form method="POST" action="{{ route('backlog.update', $entry) }}" class="gt-log__hours-form" novalidate>
+                                        @csrf
+                                        @method('PATCH')
+                                        <label for="hours_played" class="visually-hidden">Hours played</label>
+                                        <div class="gt-input-unit">
+                                            <input id="hours_played" type="number" name="hours_played" min="0" max="100000" inputmode="numeric"
+                                                   value="{{ $bag->any() ? old('hours_played') : $entry->hours_played }}"
+                                                   class="form-control form-control-sm @if ($bag->has('hours_played')) is-invalid @endif"
+                                                   @if ($bag->has('hours_played')) aria-describedby="hours-error" @endif>
+                                            <span class="gt-input-unit__suffix">hours</span>
+                                        </div>
+                                        <button type="submit" class="btn btn-sm btn-secondary">Save</button>
+                                    </form>
+                                    @if ($bag->any())
+                                        <div id="hours-error" class="gt-error">{{ $bag->first() }}</div>
+                                    @endif
+                                </details>
+                            @else
+                                <p class="gt-log__hint">Pick a status to add it. You can change it any time.</p>
+                            @endif
+                        </section>
+                    @else
+                        <div class="gt-log gt-log--guest">
+                            <span class="gt-log__guest-icon"><x-icon name="layers" size="22" /></span>
+                            <p class="mb-0">
+                                <a href="{{ route('login') }}" class="gt-link">Log in</a> or <a href="{{ route('register') }}" class="gt-link">sign up</a>
+                                to add this game to your backlog and review it.
+                            </p>
                         </div>
-                        <p class="card-text mt-2 mb-0" style="white-space: pre-line">{{ $myReview->body }}</p>
+                    @endauth
+                </div>
+            </div>
+        </div>
+    </section>
+@endsection
+
+@section('content')
+    <div class="gt-game-layout">
+        <aside class="gt-game-aside" aria-label="Game details">
+            <section class="gt-panel">
+                <div class="gt-panel__body">
+                    <h2 class="gt-aside-title">Details</h2>
+                    <dl class="gt-kv">
+                        <dt>Released</dt>
+                        <dd class="gt-num">{{ $game->release_year }}</dd>
+
+                        <dt>Genres</dt>
+                        <dd>
+                            @if ($game->genres->isNotEmpty())
+                                <ul class="gt-chip-list">
+                                    @foreach ($game->genres as $genre)
+                                        <li><a href="{{ route('games.index', ['genre' => $genre->id]) }}" class="gt-chip">{{ $genre->name }}</a></li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                <span class="gt-subtle">None</span>
+                            @endif
+                        </dd>
+
+                        <dt>Platforms</dt>
+                        <dd>
+                            @if ($game->platforms->isNotEmpty())
+                                <ul class="gt-chip-list">
+                                    @foreach ($game->platforms as $platform)
+                                        <li><a href="{{ route('games.index', ['platform' => $platform->id]) }}" class="gt-chip">{{ $platform->name }}</a></li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                <span class="gt-subtle">None</span>
+                            @endif
+                        </dd>
+                    </dl>
+                </div>
+            </section>
+
+            @if ($game->reviews_count > 0)
+                <section class="gt-panel">
+                    <div class="gt-panel__body">
+                        <h2 class="gt-aside-title">Score spread</h2>
+                        <ol class="gt-histogram" aria-label="Number of reviews per score">
+                            @foreach ($distribution as $score => $count)
+                                <li class="gt-histogram__col">
+                                    <span class="gt-histogram__bar @if ($count) has-value @endif" style="--gt-h: {{ round($count / $tallest * 100) }}%"></span>
+                                    <span class="gt-histogram__label" aria-hidden="true">{{ $score }}</span>
+                                    <span class="visually-hidden">Score {{ $score }}: {{ $count }} {{ Str::plural('review', $count) }}</span>
+                                </li>
+                            @endforeach
+                        </ol>
+                    </div>
+                </section>
+            @endif
+        </aside>
+
+        <section id="reviews" class="gt-game-reviews" aria-labelledby="reviews-title">
+            <div class="gt-section-head">
+                <h2 id="reviews-title">Reviews <span class="gt-count">{{ $game->reviews_count }}</span></h2>
+            </div>
+
+            @auth
+                @if ($myReview)
+                    <x-review :review="$myReview" highlight label="Your review" class="mb-4">
+                        <x-slot:actions>
+                            <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="collapse" data-bs-target="#edit-review"
+                                    aria-expanded="{{ $errors->review->any() ? 'true' : 'false' }}" aria-controls="edit-review">
+                                <x-icon name="pencil" size="16" />Edit
+                            </button>
+                            <form method="POST" action="{{ route('reviews.destroy', $myReview) }}"
+                                  onsubmit="return confirm('Delete your review? This can\'t be undone.')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-danger-ghost btn-icon" aria-label="Delete your review">
+                                    <x-icon name="trash" size="16" />
+                                </button>
+                            </form>
+                        </x-slot:actions>
 
                         {{-- Opens automatically when the last edit failed validation. --}}
                         <div id="edit-review" class="collapse @if ($errors->review->any()) show @endif">
-                            <hr>
+                            <div class="gt-review__edit">
+                                @include('games._review_form', [
+                                    'action' => route('reviews.update', $myReview),
+                                    'method' => 'PATCH',
+                                    'review' => $myReview,
+                                    'submit' => 'Save changes',
+                                    'idPrefix' => 'edit',
+                                ])
+                            </div>
+                        </div>
+                    </x-review>
+                @else
+                    <section class="gt-panel gt-write mb-4" aria-labelledby="write-title">
+                        <div class="gt-panel__body gt-panel__body--roomy">
+                            <h3 id="write-title" class="gt-write__title">Write a review</h3>
+                            <p class="gt-write__lead">Played {{ $game->title }}? Score it and tell people what it's like.</p>
                             @include('games._review_form', [
-                                'action' => route('reviews.update', $myReview),
-                                'method' => 'PATCH',
-                                'review' => $myReview,
-                                'submit' => 'Save changes',
+                                'action' => route('reviews.store', $game),
+                                'method' => 'POST',
+                                'review' => null,
+                                'submit' => 'Post review',
+                                'idPrefix' => 'new',
                             ])
                         </div>
-                    </div>
-                </div>
-            @else
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body">
-                        <h3 class="h6 mb-3">Write a review</h3>
-                        @include('games._review_form', [
-                            'action' => route('reviews.store', $game),
-                            'method' => 'POST',
-                            'review' => null,
-                            'submit' => 'Post review',
-                        ])
-                    </div>
-                </div>
-            @endif
-        @endauth
+                    </section>
+                @endif
+            @endauth
 
-        @forelse ($otherReviews as $review)
-            @include('games._review')
-        @empty
-            @unless ($myReview)
-                <p class="text-muted">No reviews yet. @auth Be the first to write one! @endauth</p>
-            @endunless
-        @endforelse
-    </section>
+            @if ($otherReviews->isNotEmpty())
+                <div class="gt-review-list">
+                    @foreach ($otherReviews as $review)
+                        <x-review :review="$review">
+                            @if (auth()->id() !== $review->user_id)
+                                @can('delete', $review)
+                                    <x-slot:actions>
+                                        {{-- Only admins reach this: moderating someone else's review. --}}
+                                        <form method="POST" action="{{ route('reviews.destroy', $review) }}"
+                                              onsubmit="return confirm(@js("Delete {$review->user->name}'s review?"))">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-danger-ghost">
+                                                <x-icon name="shield" size="16" />Remove
+                                            </button>
+                                        </form>
+                                    </x-slot:actions>
+                                @endcan
+                            @endif
+                        </x-review>
+                    @endforeach
+                </div>
+            @elseif (! $myReview)
+                <x-empty-state icon="message" title="No reviews yet." compact>
+                    @auth
+                        Be the first to say what you thought of {{ $game->title }}.
+                    @else
+                        Nobody has reviewed {{ $game->title }} yet. Log in to be the first.
+                    @endauth
+                </x-empty-state>
+            @endif
+        </section>
+    </div>
 @endsection

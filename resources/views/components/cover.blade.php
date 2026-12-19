@@ -12,7 +12,7 @@
              loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async"
              @if ($eager) fetchpriority="high" @endif>
     @else
-        <div class="gt-cover__placeholder" style="--gt-cover-hue: {{ crc32($game->title) % 360 }}"
+        <div class="gt-cover__placeholder" style="--gt-cover-hue: {{ hexdec(substr(md5($game->title), 0, 6)) % 360 }}"
              @unless ($decorative) role="img" aria-label="{{ $game->title }} (no cover art)" @endunless>
             <x-icon name="gamepad" size="22" class="gt-cover__placeholder-mark" />
             <span class="gt-cover__placeholder-title" aria-hidden="true">{{ $game->title }}</span>

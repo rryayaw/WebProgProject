@@ -29,7 +29,7 @@
             <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3">
                 @foreach ($trending as $game)
                     <div class="col">
-                        @include('games._card')
+                        <x-game-card :game="$game" />
                     </div>
                 @endforeach
             </div>

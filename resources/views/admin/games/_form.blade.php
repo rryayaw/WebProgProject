@@ -81,6 +81,18 @@
                         <div id="description-error" class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
+
+                <div class="mt-3">
+                    <label for="about" class="form-label">About <span class="gt-optional">(optional)</span></label>
+                    <textarea id="about" name="about" rows="8"
+                              class="form-control @error('about') is-invalid @enderror"
+                              aria-describedby="about-help @error('about') about-error @enderror"
+                              @error('about') aria-invalid="true" @enderror>{{ old('about', $game->about) }}</textarea>
+                    @error('about')
+                        <div id="about-error" class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    <div id="about-help" class="form-text">The full write-up shown in Game info. The description above stays as the one-line summary.</div>
+                </div>
             </div>
         </section>
 

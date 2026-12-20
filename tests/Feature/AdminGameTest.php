@@ -72,12 +72,14 @@ class AdminGameTest extends TestCase
             'platforms' => [$platform->id],
             'developer' => 'Mobius Digital',
             'publisher' => 'Annapurna Interactive',
+            'about' => 'You wake up at the start of a 22-minute time loop.',
         ]))->assertRedirect('/admin/games');
 
         $game = Game::where('title', 'Outer Wilds')->firstOrFail();
         $this->assertSame('outer-wilds', $game->slug);
         $this->assertSame('Mobius Digital', $game->developer);
         $this->assertSame('Annapurna Interactive', $game->publisher);
+        $this->assertSame('You wake up at the start of a 22-minute time loop.', $game->about);
         $this->assertStringStartsWith('covers/', $game->cover_image);
         Storage::disk('public')->assertExists($game->cover_image);
         $this->assertEqualsCanonicalizing($genres->pluck('id')->all(), $game->genres->pluck('id')->all());

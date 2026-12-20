@@ -51,7 +51,7 @@
 
         <details class="gt-auth__demo">
             <summary>Trying the demo?</summary>
-            <p>Log in as <code>user1@demo.test</code> … <code>user5@demo.test</code>. The password is <code>password</code>.</p>
+            <p>Log in as <code>user1@demo.test</code> … <code>user10@demo.test</code>. The password is <code>password</code>.</p>
         </details>
     </x-auth-shell>
 @endsection

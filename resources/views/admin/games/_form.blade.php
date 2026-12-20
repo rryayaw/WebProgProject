@@ -51,6 +51,27 @@
                     </div>
                 </div>
 
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="developer" class="form-label">Developer <span class="gt-optional">(optional)</span></label>
+                        <input id="developer" type="text" name="developer" value="{{ old('developer', $game->developer) }}"
+                               class="form-control @error('developer') is-invalid @enderror"
+                               @error('developer') aria-invalid="true" aria-describedby="developer-error" @enderror>
+                        @error('developer')
+                            <div id="developer-error" class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="publisher" class="form-label">Publisher <span class="gt-optional">(optional)</span></label>
+                        <input id="publisher" type="text" name="publisher" value="{{ old('publisher', $game->publisher) }}"
+                               class="form-control @error('publisher') is-invalid @enderror"
+                               @error('publisher') aria-invalid="true" aria-describedby="publisher-error" @enderror>
+                        @error('publisher')
+                            <div id="publisher-error" class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+
                 <div>
                     <label for="description" class="form-label">Description</label>
                     <textarea id="description" name="description" rows="5"

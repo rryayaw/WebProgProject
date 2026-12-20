@@ -308,6 +308,18 @@
                         <dt>Synopsis</dt>
                         <dd>{{ $game->description }}</dd>
                     </div>
+                    @if ($game->developer)
+                        <div>
+                            <dt>Developer</dt>
+                            <dd>{{ $game->developer }}</dd>
+                        </div>
+                    @endif
+                    @if ($game->publisher)
+                        <div>
+                            <dt>Publisher</dt>
+                            <dd>{{ $game->publisher }}</dd>
+                        </div>
+                    @endif
                     <div>
                         <dt>Release year</dt>
                         <dd class="gt-num">{{ $game->release_year }}</dd>

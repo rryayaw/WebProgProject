@@ -70,10 +70,14 @@ class AdminGameTest extends TestCase
             'cover' => UploadedFile::fake()->image('cover.jpg', 600, 900),
             'genres' => $genres->pluck('id')->all(),
             'platforms' => [$platform->id],
+            'developer' => 'Mobius Digital',
+            'publisher' => 'Annapurna Interactive',
         ]))->assertRedirect('/admin/games');
 
         $game = Game::where('title', 'Outer Wilds')->firstOrFail();
         $this->assertSame('outer-wilds', $game->slug);
+        $this->assertSame('Mobius Digital', $game->developer);
+        $this->assertSame('Annapurna Interactive', $game->publisher);
         $this->assertStringStartsWith('covers/', $game->cover_image);
         Storage::disk('public')->assertExists($game->cover_image);
         $this->assertEqualsCanonicalizing($genres->pluck('id')->all(), $game->genres->pluck('id')->all());
@@ -97,7 +101,8 @@ class AdminGameTest extends TestCase
             'release_year' => 1800,
             'cover' => UploadedFile::fake()->create('notes.pdf', 100, 'application/pdf'),
             'genres' => [999],
-        ])->assertSessionHasErrors(['title', 'description', 'release_year', 'cover', 'genres.0']);
+            'developer' => str_repeat('x', 256),
+        ])->assertSessionHasErrors(['title', 'description', 'release_year', 'cover', 'genres.0', 'developer']);
 
         $this->assertDatabaseCount('games', 0);
     }

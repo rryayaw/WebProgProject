@@ -18,6 +18,8 @@ class GameFactory extends Factory
             'title' => $title,
             'slug' => Str::slug($title),
             'description' => fake()->paragraph(),
+            'developer' => fake()->company(),
+            'publisher' => fake()->company(),
             'cover_image' => null,
             'release_year' => fake()->numberBetween(2000, (int) date('Y')),
         ];

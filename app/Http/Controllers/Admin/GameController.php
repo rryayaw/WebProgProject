@@ -98,6 +98,8 @@ class GameController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'alpha_dash', 'max:255', Rule::unique('games', 'slug')->ignore($game?->id)],
             'description' => ['required', 'string', 'max:5000'],
+            'developer' => ['nullable', 'string', 'max:255'],
+            'publisher' => ['nullable', 'string', 'max:255'],
             'release_year' => ['required', 'integer', 'between:1970,'.(date('Y') + 1)],
             'cover' => ['nullable', 'image', 'max:2048'], // KB, so 2 MB
             'genres' => ['array'],

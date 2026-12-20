@@ -35,6 +35,8 @@ class Game extends Model
         'title',
         'slug',
         'description',
+        'developer',
+        'publisher',
         'cover_image',
         'release_year',
     ];

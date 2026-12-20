@@ -17,7 +17,7 @@ class GamePageStatsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_score_rank_popularity_members_and_hours(): void
+    public function test_score_rank_and_backlog_count(): void
     {
         $best = Game::factory()->create(['title' => 'Best Game']);
         Review::factory()->create(['game_id' => $best->id, 'rating' => 10]);
@@ -27,23 +27,21 @@ class GamePageStatsTest extends TestCase
         Review::factory()->create(['game_id' => $game->id, 'rating' => 8]);
         Review::factory()->create(['game_id' => $game->id, 'rating' => 7]);
         UserGame::factory()->status('finished')->create(['game_id' => $game->id, 'hours_played' => 30]);
-        UserGame::factory()->status('playing')->create(['game_id' => $game->id, 'hours_played' => 11]);
+        UserGame::factory()->status('playing')->create(['game_id' => $game->id]);
         UserGame::factory()->status('wishlist')->create(['game_id' => $game->id]);
 
-        $response = $this->get("/games/{$game->slug}")->assertOk();
-
-        $response->assertViewHas('scoreRank', 2)
-            ->assertViewHas('popularityRank', 1)
+        $this->get("/games/{$game->slug}")
+            ->assertOk()
+            ->assertViewHas('scoreRank', 2)
             ->assertSee('7.5/10')
             ->assertSee('#2')
-            ->assertSee('#1')
             ->assertSee(route('top').'#rank-2', false)
-            ->assertSee(route('top', ['by' => 'popularity']).'#rank-1', false)
-            ->assertSee('from 2 players')
-            ->assertSeeInOrder(['Wishlist', '1', 'Playing', '1', 'Finished', '1', 'Dropped', '0']);
-
-        $this->assertSame(3, $response->viewData('members')['members']);
-        $this->assertSame(20.5, $response->viewData('members')['avg_hours']);
+            ->assertSeeText('In 3 backlogs')
+            // Only score and rank: no popularity, members, hours or status breakdown.
+            ->assertDontSeeText('Popularity')
+            ->assertDontSeeText('Members')
+            ->assertDontSeeText('Avg. hours')
+            ->assertDontSee('gt-gstatus', false);
     }
 
     public function test_a_game_with_too_few_reviews_is_not_ranked(): void
@@ -54,17 +52,7 @@ class GamePageStatsTest extends TestCase
         $this->get("/games/{$game->slug}")
             ->assertViewHas('scoreRank', null)
             ->assertSee('Needs 2 reviews')
-            ->assertSee('No hours logged');
-    }
-
-    public function test_rank_links_point_at_the_right_page_of_the_ranking(): void
-    {
-        Game::factory()->count(30)->create();
-        $last = Game::rankedByPopularity()->get()->last();
-
-        $this->get("/games/{$last->slug}")
-            ->assertViewHas('popularityRank', 30)
-            ->assertSee(route('top', ['by' => 'popularity', 'page' => 2]).'#rank-30');
+            ->assertSeeText("Not in anyone's backlog yet", false);
     }
 
     public function test_genres_and_platforms_link_to_the_filtered_catalog(): void

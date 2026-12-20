@@ -94,53 +94,16 @@
                                 @endif
                             </dd>
                         </div>
-                        <div class="gt-gstat">
-                            <dt>Popularity</dt>
-                            <dd>
-                                <a href="{{ route('top', ['by' => 'popularity', 'page' => $popularityRankPage > 1 ? $popularityRankPage : null]) }}#rank-{{ $popularityRank }}" class="gt-gstat__value gt-num">#{{ $popularityRank }}</a>
-                                <span class="gt-gstat__sub">by members</span>
-                            </dd>
-                        </div>
-                        <div class="gt-gstat">
-                            <dt>Members</dt>
-                            <dd>
-                                <span class="gt-gstat__value gt-num">{{ $members['members'] }}</span>
-                                <span class="gt-gstat__sub">in backlogs</span>
-                            </dd>
-                        </div>
-                        <div class="gt-gstat">
-                            <dt>Avg. hours</dt>
-                            <dd>
-                                @if ($members['avg_hours'] !== null)
-                                    <span class="gt-gstat__value gt-num">{{ rtrim(rtrim(number_format($members['avg_hours'], 1), '0'), '.') }}</span>
-                                    <span class="gt-gstat__sub">from {{ $members['hours_logged_by'] }} {{ Str::plural('player', $members['hours_logged_by']) }}</span>
-                                @else
-                                    <span class="gt-gstat__value is-empty" aria-hidden="true">–</span>
-                                    <span class="gt-gstat__sub">No hours logged</span>
-                                @endif
-                            </dd>
-                        </div>
                     </dl>
 
-                    <div class="gt-gstatus">
-                        @if ($members['members'] > 0)
-                            <div class="gt-gstatus__bar" aria-hidden="true">
-                                @foreach ($members['statuses'] as $status => $count)
-                                    @if ($count > 0)
-                                        <span class="gt-s-{{ $status }}" style="flex-grow: {{ $count }}"></span>
-                                    @endif
-                                @endforeach
-                            </div>
+                    <p class="gt-gbacklogs">
+                        <x-icon name="layers" size="16" />
+                        @if ($game->backlogs_count > 0)
+                            <span>In <span class="gt-num">{{ $game->backlogs_count }}</span> {{ Str::plural('backlog', $game->backlogs_count) }}</span>
+                        @else
+                            <span>Not in anyone's backlog yet</span>
                         @endif
-                        <ul class="gt-gstatus__legend" aria-label="Members by status">
-                            @foreach ($members['statuses'] as $status => $count)
-                                <li class="gt-s-{{ $status }}">
-                                    <span class="gt-gstatus__dot" aria-hidden="true"></span>{{ ucfirst($status) }}
-                                    <span class="gt-num gt-gstatus__n">{{ $count }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
+                    </p>
                 </div>
 
                 <div class="gt-game-hero__body">

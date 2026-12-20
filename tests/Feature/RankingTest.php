@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * The ranking rules behind Top rated, Most tracked and the game page's
- * "Ranked #N" and "Popularity #N".
+ * "Ranked #N".
  */
 class RankingTest extends TestCase
 {
@@ -107,32 +107,5 @@ class RankingTest extends TestCase
 
         $this->assertSame(['Omega', 'Alpha', 'Zeta'], Game::rankedByPopularity()->pluck('title')->all());
         $this->assertSame(1, $reviewed->popularityRank());
-    }
-
-    public function test_member_stats_per_status_and_average_hours_of_those_who_logged_hours(): void
-    {
-        $game = Game::factory()->create();
-        UserGame::factory()->status('finished')->create(['game_id' => $game->id, 'hours_played' => 40]);
-        UserGame::factory()->status('finished')->create(['game_id' => $game->id, 'hours_played' => 21]);
-        UserGame::factory()->status('playing')->create(['game_id' => $game->id, 'hours_played' => 5]);
-        // Wishlist entries have no hours: they count as members, not in the average.
-        UserGame::factory()->status('wishlist')->count(2)->create(['game_id' => $game->id]);
-        UserGame::factory()->status('finished')->create(['hours_played' => 999]); // another game
-
-        $stats = $game->memberStats();
-
-        $this->assertSame(['wishlist' => 2, 'playing' => 1, 'finished' => 2, 'dropped' => 0], $stats['statuses']);
-        $this->assertSame(5, $stats['members']);
-        $this->assertSame(22.0, $stats['avg_hours']);
-        $this->assertSame(3, $stats['hours_logged_by']);
-    }
-
-    public function test_member_stats_without_members(): void
-    {
-        $stats = Game::factory()->create()->memberStats();
-
-        $this->assertSame(0, $stats['members']);
-        $this->assertNull($stats['avg_hours']);
-        $this->assertSame(['wishlist' => 0, 'playing' => 0, 'finished' => 0, 'dropped' => 0], $stats['statuses']);
     }
 }

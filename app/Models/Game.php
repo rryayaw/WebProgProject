@@ -148,32 +148,6 @@ class Game extends Model
     }
 
     /**
-     * How the game sits in users' backlogs, in one query: members per status
-     * (every status present, in the usual order), total members, and the
-     * average hours among members who logged any.
-     *
-     * @return array{statuses: array<string, int>, members: int, avg_hours: ?float, hours_logged_by: int}
-     */
-    public function memberStats(): array
-    {
-        $rows = $this->userGames()->toBase()
-            ->selectRaw('status, COUNT(*) AS total, SUM(hours_played) AS hours, SUM(CASE WHEN hours_played > 0 THEN 1 ELSE 0 END) AS with_hours')
-            ->groupBy('status')
-            ->get()
-            ->keyBy('status');
-
-        $statuses = collect(UserGame::STATUSES)->mapWithKeys(fn ($status) => [$status => (int) ($rows[$status]->total ?? 0)]);
-        $loggedBy = (int) $rows->sum('with_hours');
-
-        return [
-            'statuses' => $statuses->all(),
-            'members' => $statuses->sum(),
-            'avg_hours' => $loggedBy > 0 ? round($rows->sum('hours') / $loggedBy, 1) : null,
-            'hours_logged_by' => $loggedBy,
-        ];
-    }
-
-    /**
      * This game's 1-based position in a ranked query, computed by the
      * database with ROW_NUMBER() over the same order the lists use.
      *

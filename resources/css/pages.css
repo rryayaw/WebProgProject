@@ -460,10 +460,11 @@
     .gt-facts { flex-direction: column; font-size: var(--gt-text-xs); }
 }
 
-/* Stats strip: Score, Ranked, Popularity, Members, Avg. hours. */
+/* Stats strip: Score and Ranked, sized to its content. */
 .gt-gstats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
     margin: 0;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: var(--gt-radius);
@@ -473,7 +474,7 @@
 }
 
 @media (min-width: 768px) {
-    .gt-gstats { grid-template-columns: 1.3fr repeat(4, minmax(0, 1fr)); }
+    .gt-gstats { grid-template-columns: repeat(2, minmax(200px, auto)); width: fit-content; }
 }
 
 .gt-gstat {
@@ -483,14 +484,6 @@
 }
 
 .gt-gstat:first-child { border-left: 0; }
-
-/* Phones: score spans the first row, the four ranks/counts sit below in two pairs. */
-@media (max-width: 767.98px) {
-    .gt-gstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .gt-gstat--score { grid-column: 1 / -1; border-bottom: 1px solid var(--gt-border); }
-    .gt-gstat:nth-child(2n) { border-left: 0; }
-    .gt-gstat:nth-child(n + 4) { border-top: 1px solid var(--gt-border); }
-}
 
 .gt-gstat dt {
     color: var(--gt-text-subtle);
@@ -533,34 +526,17 @@ a.gt-gstat__value:hover { color: var(--gt-accent-hover); }
 a.gt-gstat__sub { text-decoration: underline; text-decoration-color: var(--gt-border-strong); text-underline-offset: 3px; }
 a.gt-gstat__sub:hover { color: var(--gt-text); }
 
-/* Members by status: one stacked bar in the status colours plus counts. */
-.gt-gstatus { margin-top: var(--gt-space-3); }
-
-.gt-gstatus__bar {
+/* How many backlogs the game is in, under the stats strip. */
+.gt-gbacklogs {
     display: flex;
-    gap: 2px;
-    height: 6px;
-    margin-bottom: var(--gt-space-2);
-    overflow: hidden;
-    border-radius: 3px;
-}
-
-.gt-gstatus__bar > span { flex-basis: 0; background: var(--gt-s); }
-
-.gt-gstatus__legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px var(--gt-space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    align-items: center;
+    gap: var(--gt-space-2);
+    margin: var(--gt-space-3) 0 0;
     color: var(--gt-text-muted);
-    font-size: var(--gt-text-xs);
+    font-size: var(--gt-text-sm);
 }
 
-.gt-gstatus__legend li { display: inline-flex; align-items: center; gap: 6px; }
-.gt-gstatus__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gt-s); }
-.gt-gstatus__n { color: var(--gt-text); font-weight: 600; }
+.gt-gbacklogs .gt-num { color: var(--gt-text); font-weight: 600; }
 
 .gt-game-hero__desc {
     max-width: 62ch;

@@ -1,8 +1,5 @@
-{{-- The Game Tracker mark: a small stack of game cases, the front one lit. --}}
+{{-- The Game Tracker mark: a bookmark ("saved to your backlog") with a D-pad cut out of it. --}}
 @props(['size' => 28])
-<svg {{ $attributes->merge(['class' => 'gt-logo']) }} width="{{ $size }}" height="{{ $size }}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-    <rect x="11" y="3" width="17" height="22" rx="3" fill="none" stroke="#3a4256" stroke-width="2"/>
-    <rect x="7.5" y="5.5" width="17" height="22" rx="3" fill="#0b0d12" stroke="#a3abbd" stroke-width="2"/>
-    <rect x="4" y="8" width="17" height="22" rx="3" fill="#ff7a3d"/>
-    <path d="M9.5 19.5l2.5 2.5 5-5.5" fill="none" stroke="#1a0c04" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<svg {{ $attributes->merge(['class' => 'gt-logo']) }} width="{{ $size }}" height="{{ $size }}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path fill="#ff7a3d" fill-rule="evenodd" d="M18 4h28a6 6 0 0 1 6 6v50L32 49 12 60V10a6 6 0 0 1 6-6zM28.5 13a1.5 1.5 0 0 0-1.5 1.5V21h-6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5H27v6.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V31h6.5a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H37v-6.5a1.5 1.5 0 0 0-1.5-1.5z"/>
 </svg>

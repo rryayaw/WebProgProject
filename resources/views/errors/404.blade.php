@@ -3,8 +3,8 @@
 @section('title', 'Page not found · '.config('app.name'))
 
 @section('content')
-    <x-error-page code="404" title="This level doesn't exist.">
-        The page you're looking for was moved, deleted or never shipped. Try searching for the game instead.
+    <x-error-page code="404" title="Page not found">
+        The link is wrong, or the page was moved or deleted. Search for the game instead.
         <x-slot:actions>
             <form method="GET" action="{{ route('games.index') }}" role="search" class="gt-error-page__search">
                 <div class="gt-search gt-search--lg">

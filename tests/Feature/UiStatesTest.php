@@ -23,7 +23,7 @@ class UiStatesTest extends TestCase
     {
         $this->get('/no-such-page')
             ->assertNotFound()
-            ->assertSee("This level doesn't exist.")
+            ->assertSee('Page not found')
             ->assertSee('action="'.route('games.index').'"', false);
     }
 

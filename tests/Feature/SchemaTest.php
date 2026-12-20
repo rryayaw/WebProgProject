@@ -35,6 +35,7 @@ class SchemaTest extends TestCase
             $this->assertSame("images/covers/{$game->slug}.jpg", $game->cover_image);
             $this->assertFileExists(public_path($game->cover_image));
             $this->assertSame(asset($game->cover_image), $game->cover_url);
+            $this->assertNotEmpty($game->about, "{$game->title} has no about text");
         }
     }
 

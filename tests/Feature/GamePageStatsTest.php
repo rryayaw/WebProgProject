@@ -87,6 +87,17 @@ class GamePageStatsTest extends TestCase
             ]);
     }
 
+    public function test_the_synopsis_is_the_full_about_text_when_there_is_one(): void
+    {
+        $game = Game::factory()->create([
+            'description' => 'One-line summary.',
+            'about' => 'A much longer write-up of the game.',
+        ]);
+
+        $this->get("/games/{$game->slug}")
+            ->assertSeeInOrder(['One-line summary.', 'Synopsis', 'A much longer write-up of the game.']);
+    }
+
     public function test_game_info_leaves_out_unknown_developer_and_publisher(): void
     {
         $game = Game::factory()->create(['developer' => null, 'publisher' => null]);

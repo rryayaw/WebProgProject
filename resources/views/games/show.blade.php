@@ -290,7 +290,8 @@
                 <dl class="gt-info">
                     <div class="gt-info__synopsis">
                         <dt>Synopsis</dt>
-                        <dd>{{ $game->description }}</dd>
+                        {{-- The full write-up when there is one; the header keeps the one-line description. --}}
+                        <dd>{{ $game->about ?: $game->description }}</dd>
                     </div>
                     @if ($game->developer)
                         <div>

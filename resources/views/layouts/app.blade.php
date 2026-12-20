@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0b0d12">
-    <meta name="description" content="@yield('description', 'Track the games you play, keep a backlog, rate and review, and see your year in games.')">
+    <meta name="description" content="@yield('description', 'Video game catalog with scores, rankings, reviews and personal backlogs.')">
 
     <title>@yield('title', config('app.name'))</title>
 
@@ -178,18 +178,18 @@
         <div class="gt-container">
             <div class="gt-footer__grid">
                 <div>
-                    <a class="gt-brand mb-3" href="{{ route('home') }}">
+                    <a class="gt-brand" href="{{ route('home') }}">
                         <x-logo size="24" />
                         <span class="gt-brand__name">{{ config('app.name') }}</span>
                     </a>
-                    <p class="mb-0" style="max-width: 34ch">Log what you play, finish what you start, and remember what you thought of it.</p>
                 </div>
                 <div>
                     <h2 class="gt-footer__title">Browse</h2>
                     <ul class="gt-footer__links">
                         <li><a href="{{ route('games.index') }}">All games</a></li>
-                        <li><a href="{{ route('games.index', ['sort' => 'top_rated']) }}">Top rated</a></li>
-                        <li><a href="{{ route('games.index', ['sort' => 'title']) }}">A to Z</a></li>
+                        <li><a href="{{ route('top') }}">Top rated</a></li>
+                        <li><a href="{{ route('top', ['by' => 'popularity']) }}">Most popular</a></li>
+                        <li><a href="{{ route('reviews.index') }}">Reviews</a></li>
                     </ul>
                 </div>
                 <div>

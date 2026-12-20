@@ -16,10 +16,6 @@
                 <img src="{{ asset("images/covers/{$cover}.jpg") }}" alt="" width="600" height="900" loading="lazy" decoding="async">
             @endforeach
         </div>
-        <div class="gt-auth__quote">
-            <x-logo size="40" />
-            <p>Every game you play,<br>remembered.</p>
-        </div>
     </div>
 
     <div class="gt-auth__panel">

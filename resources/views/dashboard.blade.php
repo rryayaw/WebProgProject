@@ -1,12 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard · '.config('app.name'))
+@section('title', 'Stats · '.config('app.name'))
 
 @php
     $user = auth()->user();
-    $firstName = Str::before($user->name, ' ') ?: $user->name;
     $completion = $tiles['games'] > 0 ? (int) round($tiles['finished'] / $tiles['games'] * 100) : 0;
-    $days = round($tiles['hours'] / 24, 1);
     $finishedThisYear = array_sum($charts['finished']['data']);
     $statusTotal = max(1, array_sum($charts['status']['data']));
     $statusKeys = array_map('strtolower', $charts['status']['labels']);
@@ -14,7 +12,7 @@
 
 @section('content')
     @if ($tiles['games'] === 0)
-        <x-page-header title="Your stats" eyebrow="Dashboard" />
+        <x-page-header title="Your stats" />
         <x-empty-state icon="chart" title="Nothing to count yet">
             Your dashboard fills up once you add games to your backlog. Log a few and come back for your numbers.
             <x-slot:actions>
@@ -22,23 +20,11 @@
             </x-slot:actions>
         </x-empty-state>
     @else
-        {{-- The headline: a sentence built from the user's own numbers. --}}
-        <section class="gt-wrap" aria-labelledby="dash-title">
-            <span class="gt-eyebrow gt-eyebrow--accent">{{ $firstName }}'s games, by the numbers</span>
-            <h1 id="dash-title" class="gt-wrap__sentence">
-                You've logged <em class="gt-num">{{ $tiles['games'] }} {{ Str::plural('game', $tiles['games']) }}</em>,
-                put in <em class="gt-num">{{ number_format($tiles['hours']) }} {{ Str::plural('hour', $tiles['hours']) }}</em>
-                and finished <em class="gt-num">{{ $tiles['finished'] }}</em>.
-            </h1>
-            <p class="gt-wrap__aside">
-                @if ($tiles['hours'] >= 24)
-                    That's about <strong class="gt-num">{{ $days }} days</strong> of play, end to end.
-                @endif
-                @if ($finishedThisYear > 0)
-                    <strong class="gt-num">{{ $finishedThisYear }}</strong> {{ Str::plural('game', $finishedThisYear) }} finished in the last 12 months.
-                @endif
-            </p>
-        </section>
+        <x-page-header title="Your stats">
+            <x-slot:actions>
+                <a href="{{ route('backlog.index') }}" class="btn btn-secondary"><x-icon name="layers" size="18" />My backlog</a>
+            </x-slot:actions>
+        </x-page-header>
 
         <ul class="gt-tiles" aria-label="Totals">
             <li class="gt-tile">
@@ -68,7 +54,7 @@
         <div class="gt-dash-grid">
             <section class="gt-panel gt-dash-card" aria-labelledby="status-title">
                 <div class="gt-panel__body">
-                    <h2 id="status-title" class="gt-dash-card__title">Where your games stand</h2>
+                    <h2 id="status-title" class="gt-dash-card__title">By status</h2>
                     <div class="gt-donut">
                         <div class="gt-donut__canvas">
                             <canvas id="status-chart" role="img" aria-label="Doughnut chart of games per status"></canvas>
@@ -95,7 +81,7 @@
                 <div class="gt-panel__body">
                     <div class="gt-dash-card__head">
                         <h2 id="finished-title" class="gt-dash-card__title">Finished per month</h2>
-                        <span class="gt-subtle small">Last 12 months</span>
+                        <span class="gt-subtle small">Last 12 months · <span class="gt-num">{{ $finishedThisYear }}</span> finished</span>
                     </div>
                     <div class="gt-chart" style="height: 260px">
                         <canvas id="finished-chart" role="img" aria-label="Bar chart of games finished per month over the last 12 months"></canvas>
@@ -112,7 +98,7 @@
 
             <section class="gt-panel gt-dash-card" aria-labelledby="genres-title">
                 <div class="gt-panel__body">
-                    <h2 id="genres-title" class="gt-dash-card__title">Your top genres</h2>
+                    <h2 id="genres-title" class="gt-dash-card__title">Top genres</h2>
                     @if (count($charts['genres']['labels']) > 0)
                         <div class="gt-chart" style="height: {{ 48 + count($charts['genres']['labels']) * 40 }}px">
                             <canvas id="genres-chart" role="img" aria-label="Bar chart of your top {{ count($charts['genres']['labels']) }} genres"></canvas>
@@ -139,7 +125,7 @@
                         @endif
                     </div>
                     @if ($recentlyFinished->isEmpty())
-                        <p class="gt-subtle mb-0">Nothing finished yet. When the credits roll, mark a game as finished and it lands here.</p>
+                        <p class="gt-subtle mb-0">Nothing finished yet. Games you mark as finished show up here.</p>
                     @else
                         <ol class="gt-trophies">
                             @foreach ($recentlyFinished as $entry)

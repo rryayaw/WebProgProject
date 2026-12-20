@@ -11,7 +11,7 @@
             str_contains($intended, '/dashboard') => 'Log in to see your stats.',
             str_contains($intended, '/admin') => 'Log in with an admin account to manage the catalog.',
             str_contains($intended, '/games/') => "Log in and we'll take you back to that game.",
-            default => 'Welcome back. Your backlog is where you left it.',
+            default => null,
         };
     @endphp
     <x-auth-shell title="Log in" :lead="$lead">

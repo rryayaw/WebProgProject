@@ -6,7 +6,7 @@
     @include('admin._nav')
 
     <x-page-header title="Reviews">
-        Newest first. Delete anything that's spam or abusive.
+        {{ $reviews->total() }} {{ Str::plural('review', $reviews->total()) }}@if ($search !== '') matching “{{ $search }}”@endif, newest first.
     </x-page-header>
 
     <form method="GET" action="{{ route('admin.reviews.index') }}" role="search" class="gt-admin-search">

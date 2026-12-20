@@ -28,7 +28,8 @@ class AdminAccessTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())
             ->get('/admin')
             ->assertOk()
-            ->assertSee('Manage the catalog');
+            ->assertSee('Catalog health')
+            ->assertSee(route('admin.games.create'), false);
     }
 
     public function test_only_admins_see_the_admin_nav_link(): void

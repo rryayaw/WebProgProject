@@ -3,8 +3,7 @@
 @section('title', 'My backlog · '.config('app.name'))
 
 @section('content')
-    <x-page-header title="My backlog" eyebrow="Your shelf">
-        Every game you've logged. Change a status or the hours you've put in right here.
+    <x-page-header title="My backlog">
         <x-slot:actions>
             <a href="{{ route('games.index') }}" class="btn btn-secondary"><x-icon name="plus" size="18" />Add games</a>
         </x-slot:actions>

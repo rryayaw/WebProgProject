@@ -3,7 +3,7 @@
 @section('title', 'Sign up · '.config('app.name'))
 
 @section('hero')
-    <x-auth-shell title="Create an account" lead="Free, and it takes half a minute. Then log your first game.">
+    <x-auth-shell title="Create an account">
         <form method="POST" action="{{ route('register') }}" novalidate>
             @csrf
 

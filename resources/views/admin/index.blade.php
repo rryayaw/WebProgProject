@@ -6,7 +6,6 @@
     @include('admin._nav')
 
     <x-page-header title="Admin">
-        Manage the catalog and moderate reviews.
         <x-slot:actions>
             <a href="{{ route('admin.games.create') }}" class="btn btn-primary"><x-icon name="plus" size="18" />Add game</a>
         </x-slot:actions>

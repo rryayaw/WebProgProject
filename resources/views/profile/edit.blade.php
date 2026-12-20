@@ -6,7 +6,6 @@
     <header class="gt-profile-head">
         <x-avatar :name="$user->name" size="xl" />
         <div class="min-w-0">
-            <span class="gt-eyebrow gt-eyebrow--accent">Profile</span>
             <h1 class="gt-profile-head__name">{{ $user->name }}</h1>
             <p class="gt-profile-head__meta">
                 {{ $user->email }}

@@ -102,7 +102,6 @@
         <section class="gt-settings__row" aria-labelledby="session-title">
             <div class="gt-settings__intro">
                 <h2 id="session-title" class="gt-settings__title">Session</h2>
-                <p>Done for now? Your backlog will be here when you get back.</p>
             </div>
             <div>
                 <form method="POST" action="{{ route('logout') }}">

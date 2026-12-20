@@ -33,6 +33,9 @@
         if ($user) {
             $navItems[] = ['My backlog', route('backlog.index'), 'backlog.*', 'layers'];
         }
+        if ($user?->isAdmin()) {
+            $navItems[] = ['Admin', route('admin.index'), 'admin.*', 'shield'];
+        }
     @endphp
 
     <header class="gt-header">
@@ -94,6 +97,9 @@
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item @if (request()->routeIs('backlog.*')) active @endif" href="{{ route('backlog.index') }}"><x-icon name="layers" size="18" />My backlog</a>
                                 <a class="dropdown-item @if (request()->routeIs('profile.*')) active @endif" href="{{ route('profile.edit') }}"><x-icon name="user" size="18" />Profile</a>
+                                @if ($user->isAdmin())
+                                    <a class="dropdown-item @if (request()->routeIs('admin.*')) active @endif" href="{{ route('admin.index') }}"><x-icon name="shield" size="18" />Admin</a>
+                                @endif
                                 <div class="dropdown-divider"></div>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf

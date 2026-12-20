@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BacklogController;
 use App\Http\Controllers\GameController;
@@ -42,4 +43,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/games/{game}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::patch('/reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+});
+
+// Admin area: every route in here requires a logged-in admin.
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::view('/', 'admin.index')->name('index');
+
+    Route::resource('games', Admin\GameController::class)->except(['show']);
+    Route::resource('genres', Admin\GenreController::class)->except(['show', 'create']);
+    Route::resource('platforms', Admin\PlatformController::class)->except(['show', 'create']);
+    Route::resource('reviews', Admin\ReviewController::class)->only(['index', 'destroy']);
 });

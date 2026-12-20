@@ -75,7 +75,7 @@
                 </div>
                 @if ($newReleases->isEmpty())
                     <x-empty-state icon="gamepad" title="No games in the catalog yet." compact>
-                        Games show up here once they're added to the catalog.
+                        Games show up here once an admin adds them.
                     </x-empty-state>
                 @else
                     <ul class="gt-row gt-row--dense">

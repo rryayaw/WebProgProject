@@ -14,6 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // In production the app sits behind Vercel's proxy, which ends HTTPS
         // and forwards the original scheme and host in X-Forwarded-* headers.
         $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

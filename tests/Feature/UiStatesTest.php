@@ -12,7 +12,7 @@ use Tests\TestCase;
 /**
  * UI states worth pinning down: the custom 404, the game page's
  * status switcher and hours form, the review editor reopening after a failed
- * edit, and the home "Continue playing" row.
+ * edit, the home "Continue playing" row and the admin overview numbers.
  */
 class UiStatesTest extends TestCase
 {
@@ -98,5 +98,18 @@ class UiStatesTest extends TestCase
             ->assertSee($entry->game->title);
 
         $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Continue playing');
+    }
+
+    public function test_admin_overview_shows_catalog_numbers(): void
+    {
+        Game::factory()->count(3)->create();
+        Game::factory()->create(['cover_image' => null]);
+
+        $response = $this->actingAs(User::factory()->admin()->create())->get('/admin')
+            ->assertOk()
+            ->assertSee('Catalog health');
+
+        $this->assertSame(4, $response->viewData('stats')['games']);
+        $this->assertSame(Game::whereNull('cover_image')->count(), $response->viewData('stats')['missingCovers']);
     }
 }

@@ -719,23 +719,6 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
     color: var(--gt-accent);
 }
 
-/* Below the hero: details/histogram aside + reviews. */
-.gt-game-layout {
-    display: grid;
-    gap: var(--gt-space-6);
-}
-
-@media (min-width: 992px) {
-    .gt-game-layout--solo { grid-template-columns: minmax(0, 1fr) !important; }
-    .gt-game-layout {
-        grid-template-columns: minmax(0, 1fr) 320px;
-        gap: var(--gt-space-7);
-        align-items: start;
-    }
-    .gt-game-aside { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--gt-header-h) + var(--gt-space-5)); }
-    .gt-game-reviews { grid-column: 1; grid-row: 1; }
-}
-
 /* Full-width sections below the reviews: recommendations, game info. */
 .gt-game-section { margin-top: var(--gt-space-8); }
 
@@ -788,68 +771,11 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
     .gt-info > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
-.gt-game-aside {
-    display: grid;
-    gap: var(--gt-space-4);
-}
-
-.gt-aside-title {
-    margin: 0 0 var(--gt-space-4);
-    font-family: var(--gt-font-sans);
-    font-size: var(--gt-text-2xs);
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--gt-text-muted);
-}
-
 .gt-count {
     margin-left: 4px;
     color: var(--gt-text-subtle);
     font-family: var(--gt-font-display);
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
-.gt-histogram {
-    display: grid;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    gap: 4px;
-    align-items: end;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.gt-histogram__col {
-    display: grid;
-    grid-template-rows: 14px 72px auto;
-    gap: 6px;
-    justify-items: center;
-}
-
-.gt-histogram__bar {
-    align-self: end;
-    width: 100%;
-    height: max(3px, var(--gt-h));
-    border-radius: 3px 3px 1px 1px;
-    background: var(--gt-surface-3);
-}
-
-.gt-histogram__bar.has-value { background: var(--gt-accent); }
-
-.gt-histogram__n {
-    align-self: end;
-    color: var(--gt-text-muted);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    line-height: 1;
-}
-
-.gt-histogram__label {
-    color: var(--gt-text-subtle);
-    font-size: 0.6875rem;
-    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 

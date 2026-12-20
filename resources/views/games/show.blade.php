@@ -5,10 +5,6 @@
 
 @php
     $average = $game->reviews_count > 0 ? round((float) $game->reviews_avg_rating, 1) : null;
-    $allReviews = $otherReviews->concat($myReview ? [$myReview] : []);
-    // How many reviews gave each score, 1..10, for the histogram.
-    $distribution = collect(range(1, 10))->mapWithKeys(fn ($score) => [$score => $allReviews->where('rating', $score)->count()]);
-    $tallest = max(1, $distribution->max());
     $statusIcons = ['wishlist' => 'bookmark', 'playing' => 'play', 'finished' => 'trophy', 'dropped' => 'x-circle'];
 @endphp
 
@@ -195,115 +191,93 @@
 @endsection
 
 @section('content')
-    <div class="gt-game-layout @if ($game->reviews_count === 0) gt-game-layout--solo @endif">
-        @if ($game->reviews_count > 0)
-            <aside class="gt-game-aside" aria-label="Score distribution">
-                <section class="gt-panel">
-                    <div class="gt-panel__body">
-                        <h2 class="gt-aside-title">Score distribution</h2>
-                        <ol class="gt-histogram" aria-label="Number of reviews per score">
-                            @foreach ($distribution as $score => $count)
-                                <li class="gt-histogram__col">
-                                    <span class="gt-histogram__n gt-num" aria-hidden="true">{{ $count ?: '' }}</span>
-                                    <span class="gt-histogram__bar @if ($count) has-value @endif" style="--gt-h: {{ round($count / $tallest * 100) }}%"></span>
-                                    <span class="gt-histogram__label" aria-hidden="true">{{ $score }}</span>
-                                    <span class="visually-hidden">Score {{ $score }}: {{ $count }} {{ Str::plural('review', $count) }}</span>
-                                </li>
-                            @endforeach
-                        </ol>
-                    </div>
-                </section>
-            </aside>
-        @endif
+    <section id="reviews" class="gt-game-reviews" aria-labelledby="reviews-title">
+        <div class="gt-section-head">
+            <h2 id="reviews-title">Reviews <span class="gt-count">{{ $game->reviews_count }}</span></h2>
+            @if ($game->reviews_count > 1)
+                <span class="gt-subtle small">Newest first</span>
+            @endif
+        </div>
 
-        <section id="reviews" class="gt-game-reviews" aria-labelledby="reviews-title">
-            <div class="gt-section-head">
-                <h2 id="reviews-title">Reviews <span class="gt-count">{{ $game->reviews_count }}</span></h2>
-                @if ($game->reviews_count > 1)
-                    <span class="gt-subtle small">Newest first</span>
-                @endif
-            </div>
-
-            @auth
-                @if ($myReview)
-                    <x-review :review="$myReview" highlight label="Your review" class="mb-4">
-                        <x-slot:actions>
-                            <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="collapse" data-bs-target="#edit-review"
-                                    aria-expanded="{{ $errors->review->any() ? 'true' : 'false' }}" aria-controls="edit-review">
-                                <x-icon name="pencil" size="16" />Edit
+        @auth
+            @if ($myReview)
+                <x-review :review="$myReview" highlight label="Your review" class="mb-4">
+                    <x-slot:actions>
+                        <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="collapse" data-bs-target="#edit-review"
+                                aria-expanded="{{ $errors->review->any() ? 'true' : 'false' }}" aria-controls="edit-review">
+                            <x-icon name="pencil" size="16" />Edit
+                        </button>
+                        <form method="POST" action="{{ route('reviews.destroy', $myReview) }}"
+                              onsubmit="return confirm('Delete your review? This can\'t be undone.')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-danger-ghost btn-icon" aria-label="Delete your review">
+                                <x-icon name="trash" size="16" />
                             </button>
-                            <form method="POST" action="{{ route('reviews.destroy', $myReview) }}"
-                                  onsubmit="return confirm('Delete your review? This can\'t be undone.')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger-ghost btn-icon" aria-label="Delete your review">
-                                    <x-icon name="trash" size="16" />
-                                </button>
-                            </form>
-                        </x-slot:actions>
+                        </form>
+                    </x-slot:actions>
 
-                        {{-- Opens automatically when the last edit failed validation. --}}
-                        <div id="edit-review" class="collapse @if ($errors->review->any()) show @endif">
-                            <div class="gt-review__edit">
-                                @include('games._review_form', [
-                                    'action' => route('reviews.update', $myReview),
-                                    'method' => 'PATCH',
-                                    'review' => $myReview,
-                                    'submit' => 'Save changes',
-                                    'idPrefix' => 'edit',
-                                ])
-                            </div>
-                        </div>
-                    </x-review>
-                @else
-                    <section class="gt-panel gt-write mb-4" aria-labelledby="write-title">
-                        <div class="gt-panel__body gt-panel__body--roomy">
-                            <h3 id="write-title" class="gt-write__title">Write a review</h3>
+                    {{-- Opens automatically when the last edit failed validation. --}}
+                    <div id="edit-review" class="collapse @if ($errors->review->any()) show @endif">
+                        <div class="gt-review__edit">
                             @include('games._review_form', [
-                                'action' => route('reviews.store', $game),
-                                'method' => 'POST',
-                                'review' => null,
-                                'submit' => 'Post review',
-                                'idPrefix' => 'new',
+                                'action' => route('reviews.update', $myReview),
+                                'method' => 'PATCH',
+                                'review' => $myReview,
+                                'submit' => 'Save changes',
+                                'idPrefix' => 'edit',
                             ])
                         </div>
-                    </section>
-                @endif
-            @endauth
-
-            @if ($otherReviews->isNotEmpty())
-                <div class="gt-review-list">
-                    @foreach ($otherReviews as $review)
-                        <x-review :review="$review">
-                            @if (auth()->id() !== $review->user_id)
-                                @can('delete', $review)
-                                    <x-slot:actions>
-                                        {{-- Only admins reach this: moderating someone else's review. --}}
-                                        <form method="POST" action="{{ route('reviews.destroy', $review) }}"
-                                              onsubmit="return confirm(@js("Delete {$review->user->name}'s review?"))">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger-ghost">
-                                                <x-icon name="shield" size="16" />Remove
-                                            </button>
-                                        </form>
-                                    </x-slot:actions>
-                                @endcan
-                            @endif
-                        </x-review>
-                    @endforeach
-                </div>
-            @elseif (! $myReview)
-                <x-empty-state icon="message" title="No reviews yet." compact>
-                    @auth
-                        Be the first to say what you thought of {{ $game->title }}.
-                    @else
-                        Nobody has reviewed {{ $game->title }} yet. Log in to be the first.
-                    @endauth
-                </x-empty-state>
+                    </div>
+                </x-review>
+            @else
+                <section class="gt-panel gt-write mb-4" aria-labelledby="write-title">
+                    <div class="gt-panel__body gt-panel__body--roomy">
+                        <h3 id="write-title" class="gt-write__title">Write a review</h3>
+                        @include('games._review_form', [
+                            'action' => route('reviews.store', $game),
+                            'method' => 'POST',
+                            'review' => null,
+                            'submit' => 'Post review',
+                            'idPrefix' => 'new',
+                        ])
+                    </div>
+                </section>
             @endif
-        </section>
-    </div>
+        @endauth
+
+        @if ($otherReviews->isNotEmpty())
+            <div class="gt-review-list">
+                @foreach ($otherReviews as $review)
+                    <x-review :review="$review">
+                        @if (auth()->id() !== $review->user_id)
+                            @can('delete', $review)
+                                <x-slot:actions>
+                                    {{-- Only admins reach this: moderating someone else's review. --}}
+                                    <form method="POST" action="{{ route('reviews.destroy', $review) }}"
+                                          onsubmit="return confirm(@js("Delete {$review->user->name}'s review?"))">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger-ghost">
+                                            <x-icon name="shield" size="16" />Remove
+                                        </button>
+                                    </form>
+                                </x-slot:actions>
+                            @endcan
+                        @endif
+                    </x-review>
+                @endforeach
+            </div>
+        @elseif (! $myReview)
+            <x-empty-state icon="message" title="No reviews yet." compact>
+                @auth
+                    Be the first to say what you thought of {{ $game->title }}.
+                @else
+                    Nobody has reviewed {{ $game->title }} yet. Log in to be the first.
+                @endauth
+            </x-empty-state>
+        @endif
+    </section>
 
     @if ($recommended->isNotEmpty())
         {{-- Same genres, best rated first. One row: cards past the right edge are cut off. --}}

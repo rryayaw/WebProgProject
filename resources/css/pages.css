@@ -757,6 +757,36 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
 html:not(.js) .gt-carousel__nav,
 .is-static .gt-carousel__nav { display: none; }
 
+/* Phones swipe the row instead. */
+@media (max-width: 575.98px) { .gt-carousel__nav { display: none; } }
+
+/* Game info: a synopsis, then label / value rows split by hairlines. */
+.gt-info { margin: 0; }
+
+.gt-info > div {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--gt-space-2) var(--gt-space-5);
+    padding-block: var(--gt-space-4);
+    border-top: 1px solid var(--gt-border);
+}
+
+.gt-info > div:first-child { padding-top: 0; border-top: 0; }
+.gt-info > div:last-child { padding-bottom: 0; }
+
+.gt-info dt { color: var(--gt-text-muted); font-size: var(--gt-text-sm); font-weight: 500; }
+.gt-info dd { margin: 0; color: var(--gt-text); }
+.gt-info a { color: var(--gt-accent); text-decoration: none; }
+.gt-info a:hover { color: var(--gt-accent-hover); text-decoration: underline; text-underline-offset: 3px; }
+
+/* The synopsis runs full width under its label. */
+.gt-info > .gt-info__synopsis { grid-template-columns: minmax(0, 1fr); }
+.gt-info__synopsis dd { max-width: 80ch; font-size: var(--gt-text-md); line-height: 1.7; white-space: pre-line; }
+
+@media (max-width: 575.98px) {
+    .gt-info > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
 .gt-game-aside {
     display: grid;
     gap: var(--gt-space-4);

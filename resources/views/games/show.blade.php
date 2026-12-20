@@ -326,4 +326,45 @@
             </ul>
         </section>
     @endif
+
+    {{-- Reference details, laid out as label / value rows. --}}
+    <section class="gt-game-section" aria-labelledby="info-title">
+        <div class="gt-section-head">
+            <h2 id="info-title">Game info</h2>
+        </div>
+        <div class="gt-panel">
+            <div class="gt-panel__body gt-panel__body--roomy">
+                <dl class="gt-info">
+                    <div class="gt-info__synopsis">
+                        <dt>Synopsis</dt>
+                        <dd>{{ $game->description }}</dd>
+                    </div>
+                    <div>
+                        <dt>Release year</dt>
+                        <dd class="gt-num">{{ $game->release_year }}</dd>
+                    </div>
+                    @if ($game->genres->isNotEmpty())
+                        <div>
+                            <dt>{{ Str::plural('Genre', $game->genres->count()) }}</dt>
+                            <dd>
+                                @foreach ($game->genres as $genre)
+                                    <a href="{{ route('games.index', ['genre' => $genre->id]) }}">{{ $genre->name }}</a>@unless ($loop->last)<span aria-hidden="true">,</span> @endunless
+                                @endforeach
+                            </dd>
+                        </div>
+                    @endif
+                    @if ($game->platforms->isNotEmpty())
+                        <div>
+                            <dt>{{ Str::plural('Platform', $game->platforms->count()) }}</dt>
+                            <dd>
+                                @foreach ($game->platforms as $platform)
+                                    <a href="{{ route('games.index', ['platform' => $platform->id]) }}">{{ $platform->name }}</a>@unless ($loop->last)<span aria-hidden="true">,</span> @endunless
+                                @endforeach
+                            </dd>
+                        </div>
+                    @endif
+                </dl>
+            </div>
+        </div>
+    </section>
 @endsection

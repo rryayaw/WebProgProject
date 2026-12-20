@@ -68,6 +68,16 @@ class GamePageStatsTest extends TestCase
             ->assertSee('href="'.route('games.index', ['platform' => $platform->id]).'">Steam Deck', false);
     }
 
+    public function test_game_info_lists_synopsis_release_genres_and_platforms(): void
+    {
+        $game = Game::factory()->create(['description' => 'A bug knight explores a ruined kingdom.', 'release_year' => 2017]);
+        $game->genres()->attach(Genre::factory()->create(['name' => 'Metroidvania']));
+        $game->platforms()->attach(Platform::factory()->create(['name' => 'Switch']));
+
+        $this->get("/games/{$game->slug}")
+            ->assertSeeInOrder(['Game info', 'Synopsis', 'A bug knight explores a ruined kingdom.', 'Release year', '2017', 'Genre', 'Metroidvania', 'Platform', 'Switch']);
+    }
+
     public function test_reviews_are_listed_newest_first(): void
     {
         $game = Game::factory()->create();

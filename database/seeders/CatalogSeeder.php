@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Seeds the 8 genres, 5 platforms and 30 games of the catalog.
+ * Seeds the 8 genres, 5 platforms and 40 games of the catalog.
  *
  * Covers live in public/images/covers/{slug}.jpg and are committed, so they
  * survive redeploys on hosts that wipe storage/. Uploaded covers go to the
@@ -119,6 +119,36 @@ class CatalogSeeder extends Seeder
         ['Sekiro: Shadows Die Twice', 2019, ['Action', 'Adventure'], ['PC', 'PlayStation', 'Xbox'],
             'FromSoftware', 'Activision',
             'A demanding action game about a shinobi in Sengoku-era Japan, built around precise sword parries.'],
+        ['Dark Souls III', 2016, ['Action', 'RPG'], ['PC', 'PlayStation', 'Xbox'],
+            'FromSoftware', 'Bandai Namco Entertainment',
+            'Travel a dying kingdom as the Ashen One, learning every enemy\'s patterns in punishing but fair combat.'],
+        ['Terraria', 2011, ['Action', 'Adventure'], ['PC', 'PlayStation', 'Xbox', 'Nintendo Switch', 'Mobile'],
+            'Re-Logic', 'Re-Logic',
+            'Dig, fight, build and explore a 2D sandbox world full of biomes, bosses and hundreds of items to craft.'],
+        ['Slay the Spire', 2019, ['Strategy'], ['PC', 'PlayStation', 'Xbox', 'Nintendo Switch', 'Mobile'],
+            'MegaCrit', 'Humble Games',
+            'A roguelike deck-builder: draft cards and relics as you climb a spire that changes on every run.'],
+        ['It Takes Two', 2021, ['Platformer', 'Adventure'], ['PC', 'PlayStation', 'Xbox', 'Nintendo Switch'],
+            'Hazelight Studios', 'Electronic Arts',
+            'A co-op-only adventure about a couple, shrunk into dolls, who have to work together to get home.'],
+        ['Monster Hunter: World', 2018, ['Action', 'RPG'], ['PC', 'PlayStation', 'Xbox'],
+            'Capcom', 'Capcom',
+            'Track and hunt huge monsters across living ecosystems, then craft better gear from what they leave behind.'],
+        ['Inside', 2016, ['Puzzle', 'Platformer'], ['PC', 'PlayStation', 'Xbox', 'Nintendo Switch', 'Mobile'],
+            'Playdead', 'Playdead',
+            'A wordless, dark puzzle-platformer about a boy drawn into the heart of a sinister project.'],
+        ['Resident Evil 4', 2023, ['Action', 'Shooter'], ['PC', 'PlayStation', 'Xbox'],
+            'Capcom', 'Capcom',
+            'Leon S. Kennedy searches a hostile rural village for the president\'s daughter in this remake of the survival-horror classic.'],
+        ['Outer Wilds', 2019, ['Adventure', 'Puzzle'], ['PC', 'PlayStation', 'Xbox', 'Nintendo Switch'],
+            'Mobius Digital', 'Annapurna Interactive',
+            'Explore a small solar system caught in a 22-minute time loop, where the only progress is what you learn.'],
+        ['Factorio', 2020, ['Strategy', 'Simulation'], ['PC', 'Nintendo Switch'],
+            'Wube Software', 'Wube Software',
+            'Crash-land on an alien planet and build ever-growing automated factories to launch a rocket home.'],
+        ['Hollow Knight: Silksong', 2025, ['Action', 'Platformer'], ['PC', 'PlayStation', 'Xbox', 'Nintendo Switch'],
+            'Team Cherry', 'Team Cherry',
+            'Hornet, princess-protector of Hallownest, is captured and taken to a strange kingdom she must climb to escape.'],
     ];
 
     public function run(): void

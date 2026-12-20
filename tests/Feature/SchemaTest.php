@@ -19,7 +19,7 @@ class SchemaTest extends TestCase
     {
         $this->seed();
 
-        $this->assertSame(30, Game::count());
+        $this->assertSame(40, Game::count());
         $this->assertSame(8, Genre::count());
         $this->assertSame(6, User::count());
         $this->assertTrue(User::where('email', 'admin@demo.test')->first()->isAdmin());

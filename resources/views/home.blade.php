@@ -34,7 +34,6 @@
                         <h2 id="me-title">{{ $playing->isNotEmpty() ? 'Continue playing' : 'Your backlog' }}</h2>
                         <div class="gt-me__links">
                             <a href="{{ route('backlog.index') }}" class="gt-more-link">My backlog</a>
-                            <a href="{{ route('dashboard') }}" class="gt-more-link">My stats</a>
                         </div>
                     </div>
 

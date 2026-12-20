@@ -31,8 +31,8 @@
     --gt-success-rgb: 61, 214, 140;
 
     /*
-     * Backlog statuses. Defined once: chips, tabs, the game page switcher
-     * and the dashboard charts (dashboard.js reads these) all use them.
+     * Backlog statuses. Defined once: chips, tabs and the backlog page
+     * all use them.
      */
     --gt-status-wishlist: #6cb4ff;
     --gt-status-wishlist-rgb: 108, 180, 255;

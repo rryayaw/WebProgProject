@@ -12,8 +12,7 @@ use Tests\TestCase;
 /**
  * UI states worth pinning down: the custom 404, the game page's
  * status switcher and hours form, the review editor reopening after a failed
- * edit, the home "Continue playing" row, the dashboard's "Recently finished"
- * shelf and the admin overview numbers.
+ * edit, the home "Continue playing" row and the admin overview numbers.
  */
 class UiStatesTest extends TestCase
 {
@@ -99,19 +98,6 @@ class UiStatesTest extends TestCase
             ->assertSee($entry->game->title);
 
         $this->actingAs(User::factory()->create())->get('/')->assertDontSee('Continue playing');
-    }
-
-    public function test_dashboard_shows_recently_finished_games(): void
-    {
-        $finished = UserGame::factory()->status('finished')->create(['finished_at' => now()->subDays(3)]);
-        $playing = UserGame::factory()->status('playing')->create(['user_id' => $finished->user_id]);
-
-        $response = $this->actingAs($finished->user)->get('/dashboard')
-            ->assertOk()
-            ->assertSee('Recently finished');
-
-        $this->assertTrue($response->viewData('recentlyFinished')->contains($finished));
-        $this->assertFalse($response->viewData('recentlyFinished')->contains($playing));
     }
 
     public function test_admin_overview_shows_catalog_numbers(): void

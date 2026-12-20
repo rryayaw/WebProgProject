@@ -13,12 +13,18 @@ class HomeTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_see_a_register_button_and_users_see_their_stats_link(): void
+    public function test_guests_see_a_register_button_and_users_see_their_backlog_link(): void
     {
-        $this->get('/')->assertOk()->assertSee('Create an account')->assertDontSee('My stats');
+        $this->get('/')->assertOk()->assertSee('Create an account')->assertDontSee('My backlog');
 
         $this->actingAs(User::factory()->create())->get('/')
-            ->assertSee('My stats')->assertDontSee('Create an account');
+            ->assertSee('My backlog')->assertDontSee('Create an account');
+    }
+
+    public function test_there_is_no_stats_page(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/dashboard')->assertNotFound();
+        $this->actingAs(User::factory()->create())->get('/')->assertDontSee('/dashboard', false);
     }
 
     public function test_empty_states(): void

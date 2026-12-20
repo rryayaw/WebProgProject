@@ -32,7 +32,6 @@
         ];
         if ($user) {
             $navItems[] = ['My backlog', route('backlog.index'), 'backlog.*', 'layers'];
-            $navItems[] = ['Stats', route('dashboard'), 'dashboard', 'chart'];
         }
         if ($user?->isAdmin()) {
             $navItems[] = ['Admin', route('admin.index'), 'admin.*', 'shield'];
@@ -96,7 +95,6 @@
                                     </div>
                                 </div>
                                 <div class="dropdown-divider"></div>
-                                <a class="dropdown-item @if (request()->routeIs('dashboard')) active @endif" href="{{ route('dashboard') }}"><x-icon name="chart" size="18" />Stats</a>
                                 <a class="dropdown-item @if (request()->routeIs('backlog.*')) active @endif" href="{{ route('backlog.index') }}"><x-icon name="layers" size="18" />My backlog</a>
                                 <a class="dropdown-item @if (request()->routeIs('profile.*')) active @endif" href="{{ route('profile.edit') }}"><x-icon name="user" size="18" />Profile</a>
                                 @if ($user->isAdmin())
@@ -197,7 +195,6 @@
                     <ul class="gt-footer__links">
                         @auth
                             <li><a href="{{ route('backlog.index') }}">Backlog</a></li>
-                            <li><a href="{{ route('dashboard') }}">Stats</a></li>
                             <li><a href="{{ route('profile.edit') }}">Profile</a></li>
                         @else
                             <li><a href="{{ route('login') }}">Log in</a></li>

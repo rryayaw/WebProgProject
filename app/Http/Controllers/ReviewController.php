@@ -7,13 +7,55 @@ use App\Models\Review;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 /**
- * Writing, editing and deleting reviews from the game page.
- * Errors go in the "review" bag, so they show under the review form.
+ * The public list of all reviews, and writing, editing and deleting reviews
+ * from the game page. Form errors go in the "review" bag, so they show under
+ * the review form.
  */
 class ReviewController extends Controller
 {
+    /** Score filters for the reviews list: minimum score => label. */
+    public const MIN_SCORES = [9 => '9+', 8 => '8+', 7 => '7+', 5 => '5+'];
+
+    /**
+     * Every review, newest first, 20 per page, optionally only those scored
+     * at least ?min= (one of MIN_SCORES; anything else shows all).
+     */
+    public function index(Request $request): View
+    {
+        $min = $request->integer('min');
+        $min = array_key_exists($min, self::MIN_SCORES) ? $min : null;
+
+        $reviews = Review::query()
+            ->with(['user', 'game'])
+            ->when($min, fn ($query, $min) => $query->where('rating', '>=', $min))
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        // How many reviews each filter would show, in one query.
+        $counts = Review::query()->toBase()
+            ->selectRaw('COUNT(*) AS total')
+            ->tap(function ($query) {
+                foreach (array_keys(self::MIN_SCORES) as $score) {
+                    $query->selectRaw("SUM(CASE WHEN rating >= {$score} THEN 1 ELSE 0 END) AS min_{$score}");
+                }
+            })
+            ->first();
+
+        return view('reviews.index', [
+            'reviews' => $reviews,
+            'min' => $min,
+            'filters' => self::MIN_SCORES,
+            'counts' => collect(self::MIN_SCORES)->keys()
+                ->mapWithKeys(fn ($score) => [$score => (int) $counts->{"min_{$score}"}])
+                ->put('all', (int) $counts->total),
+        ]);
+    }
+
     public function store(Request $request, Game $game): RedirectResponse
     {
         // One review per user per game: checked here so the user gets a

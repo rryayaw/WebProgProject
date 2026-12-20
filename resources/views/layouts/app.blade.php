@@ -25,10 +25,14 @@
     @php
         $user = auth()->user();
         // [label, route, active pattern, icon]
-        $navItems = [['Games', route('games.index'), 'games.*', 'compass']];
+        $navItems = [
+            ['Games', route('games.index'), 'games.*', 'compass'],
+            ['Top', route('top'), 'top', 'trophy'],
+            ['Reviews', route('reviews.index'), 'reviews.index', 'message'],
+        ];
         if ($user) {
             $navItems[] = ['My backlog', route('backlog.index'), 'backlog.*', 'layers'];
-            $navItems[] = ['Dashboard', route('dashboard'), 'dashboard', 'chart'];
+            $navItems[] = ['Stats', route('dashboard'), 'dashboard', 'chart'];
         }
         if ($user?->isAdmin()) {
             $navItems[] = ['Admin', route('admin.index'), 'admin.*', 'shield'];
@@ -92,7 +96,7 @@
                                     </div>
                                 </div>
                                 <div class="dropdown-divider"></div>
-                                <a class="dropdown-item @if (request()->routeIs('dashboard')) active @endif" href="{{ route('dashboard') }}"><x-icon name="chart" size="18" />Dashboard</a>
+                                <a class="dropdown-item @if (request()->routeIs('dashboard')) active @endif" href="{{ route('dashboard') }}"><x-icon name="chart" size="18" />Stats</a>
                                 <a class="dropdown-item @if (request()->routeIs('backlog.*')) active @endif" href="{{ route('backlog.index') }}"><x-icon name="layers" size="18" />My backlog</a>
                                 <a class="dropdown-item @if (request()->routeIs('profile.*')) active @endif" href="{{ route('profile.edit') }}"><x-icon name="user" size="18" />Profile</a>
                                 @if ($user->isAdmin())

@@ -21,11 +21,10 @@ class ReviewPolicy
     }
 
     /**
-     * The author can delete their review, and admins can delete any
-     * review (moderation).
+     * Only the author can delete their review.
      */
     public function delete(User $user, Review $review): bool
     {
-        return $user->id === $review->user_id || $user->isAdmin();
+        return $user->id === $review->user_id;
     }
 }

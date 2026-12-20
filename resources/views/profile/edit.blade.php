@@ -12,9 +12,6 @@
                 @if ($user->created_at)
                     <span aria-hidden="true">·</span> Member since {{ $user->created_at->format('F Y') }}
                 @endif
-                @if ($user->isAdmin())
-                    <span class="gt-nav__tag ms-1">Admin</span>
-                @endif
             </p>
         </div>
     </header>

@@ -25,7 +25,6 @@ class AuthController extends Controller
         ]);
 
         // The password is hashed by the 'hashed' cast on User.
-        // New accounts always get the default 'user' role.
         $user = User::create($data);
 
         Auth::login($user);

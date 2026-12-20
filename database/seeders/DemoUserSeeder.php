@@ -9,7 +9,7 @@ use App\Models\UserGame;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeds the admin and 5 demo users. Every game gets 2 to 5 reviews from
+ * Seeds 5 demo users. Every game gets 2 to 5 reviews from
  * different users, scored around how good the game is, and each user also
  * has a few unreviewed games on their wishlist or in progress.
  * Every account's password is "password".
@@ -18,11 +18,6 @@ class DemoUserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->admin()->create([
-            'name' => 'Admin',
-            'email' => 'admin@demo.test',
-        ]);
-
         $users = collect(range(1, 5))->map(fn ($i) => User::factory()->create([
             'email' => "user{$i}@demo.test",
         ]));

@@ -390,7 +390,8 @@
     grid-template-areas:
         'cover head'
         'stats stats'
-        'body body';
+        'body body'
+        'log log';
     gap: var(--gt-space-5) var(--gt-space-4);
     align-items: end;
 }
@@ -405,11 +406,26 @@
         grid-template-areas:
             'cover head'
             'cover stats'
-            'cover body';
-        grid-template-rows: auto auto 1fr;
+            'cover body'
+            'cover log';
+        grid-template-rows: auto auto auto 1fr;
         gap: var(--gt-space-5) var(--gt-space-7);
         align-items: start;
     }
+}
+
+/* Wide screens: the backlog panel takes the empty space on the right. */
+@media (min-width: 1200px) {
+    .gt-game-hero__grid {
+        grid-template-columns: 260px minmax(0, 1fr) 340px;
+        grid-template-areas:
+            'cover head log'
+            'cover stats log'
+            'cover body log';
+        grid-template-rows: auto auto 1fr;
+    }
+    .gt-game-hero__log .gt-log { max-width: none; }
+    .gt-game-hero__log .gt-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .gt-game-hero__cover {
@@ -424,6 +440,7 @@
 .gt-game-hero__head { grid-area: head; min-width: 0; }
 .gt-game-hero__stats { grid-area: stats; min-width: 0; }
 .gt-game-hero__body { grid-area: body; min-width: 0; }
+.gt-game-hero__log { grid-area: log; min-width: 0; }
 
 .gt-game-hero__title {
     margin: 0;
@@ -540,7 +557,7 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
 
 .gt-game-hero__desc {
     max-width: 62ch;
-    margin: 0 0 var(--gt-space-5);
+    margin: 0;
     color: #c9cfdb;
     font-size: var(--gt-text-md);
     line-height: 1.7;

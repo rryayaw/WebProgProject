@@ -108,7 +108,10 @@
 
                 <div class="gt-game-hero__body">
                     <p class="gt-game-hero__desc">{{ $game->description }}</p>
+                </div>
 
+                {{-- Right-hand column on wide screens, under the description below that. --}}
+                <div class="gt-game-hero__log">
                     @auth
                         <section class="gt-log" aria-labelledby="log-title">
                             <div class="gt-log__head">

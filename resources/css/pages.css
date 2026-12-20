@@ -276,6 +276,11 @@
 .gt-score-filter .gt-chip-list { gap: var(--gt-space-2); }
 .gt-score-filter .gt-chip { min-height: 34px; padding: 0 12px; font-size: var(--gt-text-sm); }
 
+@media (max-width: 575.98px) {
+    .gt-score-filter .gt-chip-list { gap: 6px; }
+    .gt-score-filter .gt-chip { min-height: 32px; padding: 0 9px; font-size: var(--gt-text-xs); }
+}
+
 .gt-score-filter {
     display: flex;
     flex-wrap: wrap;
@@ -1003,6 +1008,12 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
     white-space: nowrap;
 }
 
+/* Phones: shorter lists on the hub; each section links to its full page. */
+@media (max-width: 767.98px) {
+    .gt-hub__section--top .gt-grow:nth-child(n + 6),
+    .gt-rfeed--home > .gt-ritem:nth-child(n + 7) { display: none; }
+}
+
 .gt-side-list__empty {
     margin: 0;
     color: var(--gt-text-subtle);
@@ -1051,7 +1062,7 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
 
 .gt-me__playing {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: var(--gt-space-2) var(--gt-space-4);
     margin: var(--gt-space-4) 0 0;
     padding: var(--gt-space-4) 0 0;

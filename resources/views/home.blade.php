@@ -97,7 +97,7 @@
                         Open a game you've played and score it.
                     </x-empty-state>
                 @else
-                    <div class="gt-rfeed">
+                    <div class="gt-rfeed gt-rfeed--home">
                         @foreach ($latestReviews as $review)
                             <x-review-item :review="$review" :excerpt="160" />
                         @endforeach

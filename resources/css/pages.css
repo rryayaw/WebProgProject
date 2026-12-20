@@ -746,7 +746,6 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
 .gt-game-aside {
     display: grid;
     gap: var(--gt-space-4);
-    order: 2;
 }
 
 .gt-aside-title {

@@ -36,30 +36,110 @@
                 </div>
 
                 <div class="gt-game-hero__head">
-                    <p class="gt-game-hero__kicker">
-                        <span class="gt-num">{{ $game->release_year }}</span>
-                        @foreach ($game->genres as $genre)
-                            <span aria-hidden="true">·</span>
-                            <a href="{{ route('games.index', ['genre' => $genre->id]) }}">{{ $genre->name }}</a>
-                        @endforeach
-                    </p>
                     <h1 id="game-title" class="gt-game-hero__title">{{ $game->title }}</h1>
 
-                    <div class="gt-game-rating">
-                        @if ($average !== null)
-                            <span class="gt-game-rating__value" aria-hidden="true">{{ number_format($average, 1) }}</span>
-                            <div class="gt-game-rating__detail">
-                                <x-rating-meter :value="$average" />
-                                <p class="mb-0"><span class="gt-num">{{ number_format($average, 1) }}/10</span> average
-                                    <span class="gt-subtle">· <a href="#reviews" class="gt-link-quiet">from {{ $game->reviews_count }} {{ Str::plural('review', $game->reviews_count) }}</a></span></p>
-                            </div>
-                        @else
-                            <span class="gt-game-rating__value is-empty" aria-hidden="true">–</span>
-                            <div class="gt-game-rating__detail">
-                                <x-rating-meter :value="0" />
-                                <p class="mb-0 gt-subtle">No reviews yet</p>
+                    <dl class="gt-facts">
+                        <div>
+                            <dt>Released</dt>
+                            <dd class="gt-num">{{ $game->release_year }}</dd>
+                        </div>
+                        @if ($game->genres->isNotEmpty())
+                            <div>
+                                <dt>{{ Str::plural('Genre', $game->genres->count()) }}</dt>
+                                <dd>
+                                    @foreach ($game->genres as $genre)
+                                        <a href="{{ route('games.index', ['genre' => $genre->id]) }}">{{ $genre->name }}</a>@unless ($loop->last)<span aria-hidden="true">,</span> @endunless
+                                    @endforeach
+                                </dd>
                             </div>
                         @endif
+                        @if ($game->platforms->isNotEmpty())
+                            <div>
+                                <dt>{{ Str::plural('Platform', $game->platforms->count()) }}</dt>
+                                <dd>
+                                    @foreach ($game->platforms as $platform)
+                                        <a href="{{ route('games.index', ['platform' => $platform->id]) }}">{{ $platform->name }}</a>@unless ($loop->last)<span aria-hidden="true">,</span> @endunless
+                                    @endforeach
+                                </dd>
+                            </div>
+                        @endif
+                    </dl>
+                </div>
+
+                {{-- The numbers people look for first. --}}
+                <div class="gt-game-hero__stats">
+                    <dl class="gt-gstats">
+                        <div class="gt-gstat gt-gstat--score">
+                            <dt>Score</dt>
+                            <dd>
+                                @if ($average !== null)
+                                    <span class="gt-gstat__value" aria-hidden="true">{{ number_format($average, 1) }}</span>
+                                    <span class="visually-hidden">{{ number_format($average, 1) }}/10</span>
+                                    <a href="#reviews" class="gt-gstat__sub">from {{ $game->reviews_count }} {{ Str::plural('review', $game->reviews_count) }}</a>
+                                @else
+                                    <span class="gt-gstat__value is-empty" aria-hidden="true">–</span>
+                                    <span class="gt-gstat__sub">No reviews yet</span>
+                                @endif
+                            </dd>
+                        </div>
+                        <div class="gt-gstat">
+                            <dt>Ranked</dt>
+                            <dd>
+                                @if ($scoreRank)
+                                    <a href="{{ route('top', ['page' => $scoreRankPage > 1 ? $scoreRankPage : null]) }}#rank-{{ $scoreRank }}" class="gt-gstat__value gt-num">#{{ $scoreRank }}</a>
+                                    <span class="gt-gstat__sub">by score</span>
+                                @else
+                                    <span class="gt-gstat__value is-empty" aria-hidden="true">–</span>
+                                    <span class="gt-gstat__sub">Needs {{ \App\Models\Game::MIN_REVIEWS_TO_RANK }} reviews</span>
+                                @endif
+                            </dd>
+                        </div>
+                        <div class="gt-gstat">
+                            <dt>Popularity</dt>
+                            <dd>
+                                <a href="{{ route('top', ['by' => 'popularity', 'page' => $popularityRankPage > 1 ? $popularityRankPage : null]) }}#rank-{{ $popularityRank }}" class="gt-gstat__value gt-num">#{{ $popularityRank }}</a>
+                                <span class="gt-gstat__sub">by members</span>
+                            </dd>
+                        </div>
+                        <div class="gt-gstat">
+                            <dt>Members</dt>
+                            <dd>
+                                <span class="gt-gstat__value gt-num">{{ $members['members'] }}</span>
+                                <span class="gt-gstat__sub">in backlogs</span>
+                            </dd>
+                        </div>
+                        <div class="gt-gstat">
+                            <dt>Avg. hours</dt>
+                            <dd>
+                                @if ($members['avg_hours'] !== null)
+                                    <span class="gt-gstat__value gt-num">{{ rtrim(rtrim(number_format($members['avg_hours'], 1), '0'), '.') }}</span>
+                                    <span class="gt-gstat__sub">from {{ $members['hours_logged_by'] }} {{ Str::plural('player', $members['hours_logged_by']) }}</span>
+                                @else
+                                    <span class="gt-gstat__value is-empty" aria-hidden="true">–</span>
+                                    <span class="gt-gstat__sub">No hours logged</span>
+                                @endif
+                            </dd>
+                        </div>
+                    </dl>
+
+                    <div class="gt-gstatus">
+                        @if ($members['members'] > 0)
+                            <div class="gt-gstatus__bar" aria-hidden="true">
+                                @foreach ($members['statuses'] as $status => $count)
+                                    @if ($count > 0)
+                                        <span class="gt-s-{{ $status }}" style="flex-grow: {{ $count }}"></span>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @endif
+                        <ul class="gt-gstatus__legend" aria-label="Members by status">
+                            @foreach ($members['statuses'] as $status => $count)
+                                <li class="gt-s-{{ $status }}">
+                                    <span class="gt-gstatus__dot" aria-hidden="true"></span>{{ ucfirst($status) }}
+                                    <span class="gt-num gt-gstatus__n">{{ $count }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
                 </div>
 
@@ -149,51 +229,16 @@
 @endsection
 
 @section('content')
-    <div class="gt-game-layout">
-        <aside class="gt-game-aside" aria-label="Game details">
-            <section class="gt-panel">
-                <div class="gt-panel__body">
-                    <h2 class="gt-aside-title">Details</h2>
-                    <dl class="gt-kv">
-                        <dt>Released</dt>
-                        <dd class="gt-num">{{ $game->release_year }}</dd>
-
-                        <dt>Genres</dt>
-                        <dd>
-                            @if ($game->genres->isNotEmpty())
-                                <ul class="gt-chip-list">
-                                    @foreach ($game->genres as $genre)
-                                        <li><a href="{{ route('games.index', ['genre' => $genre->id]) }}" class="gt-chip">{{ $genre->name }}</a></li>
-                                    @endforeach
-                                </ul>
-                            @else
-                                <span class="gt-subtle">None</span>
-                            @endif
-                        </dd>
-
-                        <dt>Platforms</dt>
-                        <dd>
-                            @if ($game->platforms->isNotEmpty())
-                                <ul class="gt-chip-list">
-                                    @foreach ($game->platforms as $platform)
-                                        <li><a href="{{ route('games.index', ['platform' => $platform->id]) }}" class="gt-chip">{{ $platform->name }}</a></li>
-                                    @endforeach
-                                </ul>
-                            @else
-                                <span class="gt-subtle">None</span>
-                            @endif
-                        </dd>
-                    </dl>
-                </div>
-            </section>
-
-            @if ($game->reviews_count > 0)
+    <div class="gt-game-layout @if ($game->reviews_count === 0) gt-game-layout--solo @endif">
+        @if ($game->reviews_count > 0)
+            <aside class="gt-game-aside" aria-label="Score distribution">
                 <section class="gt-panel">
                     <div class="gt-panel__body">
-                        <h2 class="gt-aside-title">Score spread</h2>
+                        <h2 class="gt-aside-title">Score distribution</h2>
                         <ol class="gt-histogram" aria-label="Number of reviews per score">
                             @foreach ($distribution as $score => $count)
                                 <li class="gt-histogram__col">
+                                    <span class="gt-histogram__n gt-num" aria-hidden="true">{{ $count ?: '' }}</span>
                                     <span class="gt-histogram__bar @if ($count) has-value @endif" style="--gt-h: {{ round($count / $tallest * 100) }}%"></span>
                                     <span class="gt-histogram__label" aria-hidden="true">{{ $score }}</span>
                                     <span class="visually-hidden">Score {{ $score }}: {{ $count }} {{ Str::plural('review', $count) }}</span>
@@ -202,12 +247,15 @@
                         </ol>
                     </div>
                 </section>
-            @endif
-        </aside>
+            </aside>
+        @endif
 
         <section id="reviews" class="gt-game-reviews" aria-labelledby="reviews-title">
             <div class="gt-section-head">
                 <h2 id="reviews-title">Reviews <span class="gt-count">{{ $game->reviews_count }}</span></h2>
+                @if ($game->reviews_count > 1)
+                    <span class="gt-subtle small">Newest first</span>
+                @endif
             </div>
 
             @auth
@@ -245,7 +293,6 @@
                     <section class="gt-panel gt-write mb-4" aria-labelledby="write-title">
                         <div class="gt-panel__body gt-panel__body--roomy">
                             <h3 id="write-title" class="gt-write__title">Write a review</h3>
-                            <p class="gt-write__lead">Played {{ $game->title }}? Score it and tell people what it's like.</p>
                             @include('games._review_form', [
                                 'action' => route('reviews.store', $game),
                                 'method' => 'POST',

@@ -89,9 +89,17 @@ class GameController extends Controller
 
         $reviews = $game->reviews()->with('user')->latest()->get();
 
+        $scoreRank = $game->scoreRank();
+
         return view('games.show', [
             'game' => $game,
             'statuses' => UserGame::STATUSES,
+            // Rankings and backlog numbers across all users, for the stats block.
+            'scoreRank' => $scoreRank,
+            'scoreRankPage' => $scoreRank ? (int) ceil($scoreRank / TopGamesController::PER_PAGE) : null,
+            'popularityRank' => $popularityRank = $game->popularityRank(),
+            'popularityRankPage' => (int) ceil($popularityRank / TopGamesController::PER_PAGE),
+            'members' => $game->memberStats(),
             // The user's backlog entry for this game, or null.
             'entry' => $user?->userGames()->where('game_id', $game->id)->first(),
             // The user's own review is shown separately, above everyone else's.

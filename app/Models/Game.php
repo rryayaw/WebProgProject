@@ -2,16 +2,33 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Game extends Model
 {
     /** @use HasFactory<\Database\Factories\GameFactory> */
     use HasFactory;
+
+    /**
+     * A game needs at least this many reviews to be ranked by score, so a
+     * single 10/10 can't put it at the top of the chart.
+     */
+    public const MIN_REVIEWS_TO_RANK = 2;
+
+    /**
+     * Sort order of each ranking, best first. Shared by the ranked lists
+     * (scopes below) and the rank of one game, so both always agree.
+     * Ties: more reviews first, then title, then id.
+     */
+    private const SCORE_ORDER = ['reviews_avg_rating' => 'desc', 'reviews_count' => 'desc', 'title' => 'asc', 'id' => 'asc'];
+
+    private const POPULARITY_ORDER = ['members_count' => 'desc', 'reviews_count' => 'desc', 'title' => 'asc', 'id' => 'asc'];
 
     protected $fillable = [
         'title',
@@ -76,5 +93,103 @@ class Game extends Model
         $avg = $this->reviews()->avg('rating');
 
         return $avg === null ? null : round((float) $avg, 1);
+    }
+
+    /**
+     * Adds reviews_count, reviews_avg_rating and members_count (how many
+     * users have the game in their backlog, whatever the status).
+     */
+    public function scopeWithStats(Builder $query): void
+    {
+        $query->withCount(['reviews', 'userGames as members_count'])->withAvg('reviews', 'rating');
+    }
+
+    /**
+     * Games ranked by average score, best first. Only games with at least
+     * MIN_REVIEWS_TO_RANK reviews take part.
+     */
+    public function scopeRankedByScore(Builder $query): void
+    {
+        $query->withStats()->has('reviews', '>=', self::MIN_REVIEWS_TO_RANK);
+
+        foreach (self::SCORE_ORDER as $column => $direction) {
+            $query->orderBy($column, $direction);
+        }
+    }
+
+    /**
+     * Games ranked by members (users tracking them), most first. Every game
+     * takes part.
+     */
+    public function scopeRankedByPopularity(Builder $query): void
+    {
+        $query->withStats();
+
+        foreach (self::POPULARITY_ORDER as $column => $direction) {
+            $query->orderBy($column, $direction);
+        }
+    }
+
+    /**
+     * Position in the score ranking (1 = best), or null when the game has
+     * too few reviews to be ranked.
+     */
+    public function scoreRank(): ?int
+    {
+        return $this->positionIn(static::query()->rankedByScore(), self::SCORE_ORDER);
+    }
+
+    /**
+     * Position in the popularity ranking (1 = most members).
+     */
+    public function popularityRank(): ?int
+    {
+        return $this->positionIn(static::query()->rankedByPopularity(), self::POPULARITY_ORDER);
+    }
+
+    /**
+     * How the game sits in users' backlogs, in one query: members per status
+     * (every status present, in the usual order), total members, and the
+     * average hours among members who logged any.
+     *
+     * @return array{statuses: array<string, int>, members: int, avg_hours: ?float, hours_logged_by: int}
+     */
+    public function memberStats(): array
+    {
+        $rows = $this->userGames()->toBase()
+            ->selectRaw('status, COUNT(*) AS total, SUM(hours_played) AS hours, SUM(CASE WHEN hours_played > 0 THEN 1 ELSE 0 END) AS with_hours')
+            ->groupBy('status')
+            ->get()
+            ->keyBy('status');
+
+        $statuses = collect(UserGame::STATUSES)->mapWithKeys(fn ($status) => [$status => (int) ($rows[$status]->total ?? 0)]);
+        $loggedBy = (int) $rows->sum('with_hours');
+
+        return [
+            'statuses' => $statuses->all(),
+            'members' => $statuses->sum(),
+            'avg_hours' => $loggedBy > 0 ? round($rows->sum('hours') / $loggedBy, 1) : null,
+            'hours_logged_by' => $loggedBy,
+        ];
+    }
+
+    /**
+     * This game's 1-based position in a ranked query, computed by the
+     * database with ROW_NUMBER() over the same order the lists use.
+     *
+     * @param  array<string, string>  $order  column => direction (constants above, never user input)
+     */
+    private function positionIn(Builder $ranked, array $order): ?int
+    {
+        $orderSql = collect($order)->map(fn ($direction, $column) => "{$column} {$direction}")->join(', ');
+
+        $positions = DB::query()
+            ->fromSub($ranked->reorder()->toBase(), 'ranked')
+            ->select('id')
+            ->selectRaw("ROW_NUMBER() OVER (ORDER BY {$orderSql}) AS position");
+
+        $position = DB::query()->fromSub($positions, 'positions')->where('id', $this->getKey())->value('position');
+
+        return $position === null ? null : (int) $position;
     }
 }

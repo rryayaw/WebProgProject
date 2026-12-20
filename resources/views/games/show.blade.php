@@ -134,7 +134,7 @@
                                     @foreach ($statuses as $status)
                                         @php($isCurrent = $entry?->status === $status)
                                         <button type="submit" name="status" value="{{ $status }}" aria-pressed="{{ $isCurrent ? 'true' : 'false' }}"
-                                                class="gt-switch__btn gt-s-{{ $status }}">
+                                                class="gt-switch__btn">
                                             <x-icon :name="$isCurrent ? 'check' : $statusIcons[$status]" size="18" />{{ ucfirst($status) }}
                                         </button>
                                     @endforeach

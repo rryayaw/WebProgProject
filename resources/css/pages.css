@@ -628,19 +628,19 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
     transition: all var(--gt-fast) ease;
 }
 
-.gt-switch__btn .gt-icon { color: var(--gt-s); }
-
 .gt-switch__btn:hover {
-    border-color: rgba(var(--gt-s-rgb), 0.6);
-    background: rgba(var(--gt-s-rgb), 0.08);
+    border-color: var(--gt-text-subtle);
+    background: var(--gt-surface-3);
     color: var(--gt-text);
 }
 
 .gt-switch__btn[aria-pressed='true'] {
-    border-color: var(--gt-s);
-    background: rgba(var(--gt-s-rgb), 0.16);
-    color: var(--gt-s);
+    border-color: rgba(var(--gt-accent-rgb), 0.7);
+    background: rgba(var(--gt-accent-rgb), 0.12);
+    color: var(--gt-text);
 }
+
+.gt-switch__btn[aria-pressed='true'] .gt-icon { color: var(--gt-accent); }
 
 .gt-log__meta {
     display: flex;

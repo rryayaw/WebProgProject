@@ -13,6 +13,7 @@ import { initAutoSubmit } from './ui/auto-submit';
 import { initRatingInputs } from './ui/rating-input';
 import { initCoverPreview } from './ui/cover-preview';
 import { initClamps } from './ui/clamp';
+import { initCarousels } from './ui/carousel';
 
 initToasts();
 initSearchShortcut();
@@ -20,3 +21,4 @@ initAutoSubmit();
 initRatingInputs();
 initCoverPreview();
 initClamps();
+initCarousels();

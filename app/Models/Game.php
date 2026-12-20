@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -145,6 +146,38 @@ class Game extends Model
     public function popularityRank(): ?int
     {
         return $this->positionIn(static::query()->rankedByPopularity(), self::POPULARITY_ORDER);
+    }
+
+    /**
+     * Games to suggest on this game's page: those sharing a genre with it,
+     * the ones sharing the most genres first, then the best rated
+     * (unreviewed games last). Loaded with genres and stats for game cards.
+     *
+     * @return Collection<int, Game>
+     */
+    public function recommendations(int $limit = 12): Collection
+    {
+        $genreIds = $this->genres()->pluck('genres.id');
+
+        if ($genreIds->isEmpty()) {
+            return new Collection;
+        }
+
+        $inGenres = fn ($query) => $query->whereIn('genres.id', $genreIds);
+
+        return static::query()
+            ->whereKeyNot($this->getKey())
+            ->whereHas('genres', $inGenres)
+            ->withCount(['genres as shared_genres_count' => $inGenres])
+            ->withStats()
+            ->with('genres')
+            ->orderByDesc('shared_genres_count')
+            ->orderByRaw('reviews_avg_rating IS NULL')
+            ->orderByDesc('reviews_avg_rating')
+            ->orderByDesc('reviews_count')
+            ->orderBy('title')
+            ->limit($limit)
+            ->get();
     }
 
     /**

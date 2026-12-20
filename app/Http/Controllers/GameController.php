@@ -97,6 +97,7 @@ class GameController extends Controller
             // Position in the Top games chart, for the stats bar.
             'scoreRank' => $scoreRank,
             'scoreRankPage' => $scoreRank ? (int) ceil($scoreRank / TopGamesController::PER_PAGE) : null,
+            'recommended' => $game->recommendations(),
             // The user's backlog entry for this game, or null.
             'entry' => $user?->userGames()->where('game_id', $game->id)->first(),
             // The user's own review is shown separately, above everyone else's.

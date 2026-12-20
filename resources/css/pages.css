@@ -88,6 +88,33 @@
     font-weight: 600;
 }
 
+/* Catalog layout switch: posters or list. */
+.gt-viewswitch {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 3px;
+    border: 1px solid var(--gt-border-strong);
+    border-radius: var(--gt-radius-sm);
+    background: var(--gt-surface-1);
+}
+
+.gt-viewswitch__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 4px;
+    color: var(--gt-text-muted);
+    font-size: var(--gt-text-xs);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.gt-viewswitch__btn:hover { color: var(--gt-text); }
+.gt-viewswitch__btn.is-active { background: var(--gt-surface-3); color: var(--gt-text); }
+
+
 /* ===================== Rankings and all reviews ===================== */
 
 /* Review feed: compact items. */

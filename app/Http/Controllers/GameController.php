@@ -15,14 +15,19 @@ use Illuminate\View\View;
 class GameController extends Controller
 {
     public const SORTS = [
-        'newest' => 'Newest',
+        'newest' => 'Newest releases',
         'top_rated' => 'Top rated',
+        'popular' => 'Most members',
+        'added' => 'Recently added',
         'title' => 'Title (A–Z)',
     ];
 
+    /** Catalog layouts: poster grid (default) or a compact list. */
+    public const VIEWS = ['grid', 'list'];
+
     /**
      * The catalog: search by title, filter by genre and platform, sort,
-     * 12 games per page. Filters stay in the URL, so pages can be shared
+     * 12 games per page as posters or 25 as a list (?view=list). Filters stay in the URL, so pages can be shared
      * and pagination keeps them (withQueryString).
      */
     public function index(Request $request): View
@@ -32,6 +37,7 @@ class GameController extends Controller
 
         // Unknown sort values fall back to "newest".
         $sort = $text('sort');
+        $view = in_array($text('view'), self::VIEWS, true) ? $text('view') : 'grid';
 
         $filters = [
             'q' => $text('q'),
@@ -42,8 +48,7 @@ class GameController extends Controller
 
         $games = Game::query()
             ->with('genres')
-            ->withCount('reviews')
-            ->withAvg('reviews', 'rating')
+            ->withStats()
             ->when($filters['q'] !== '', fn ($query) => $query->where('title', 'like', '%'.$filters['q'].'%'))
             ->when($filters['genre'], fn ($query, $id) => $query->whereHas('genres', fn ($q) => $q->whereKey($id)))
             ->when($filters['platform'], fn ($query, $id) => $query->whereHas('platforms', fn ($q) => $q->whereKey($id)))
@@ -51,15 +56,18 @@ class GameController extends Controller
                 // Games without reviews go last.
                 'top_rated' => $query->orderByRaw('reviews_avg_rating IS NULL')->orderByDesc('reviews_avg_rating'),
                 'title' => $query->orderBy('title'),
+                'popular' => $query->orderByDesc('members_count'),
+                'added' => $query->latest()->orderByDesc('id'),
                 default => $query->orderByDesc('release_year'),
             })
             ->orderBy('title')
-            ->paginate(12)
+            ->paginate($view === 'list' ? 25 : 12)
             ->withQueryString();
 
         return view('games.index', [
             'games' => $games,
             'filters' => $filters,
+            'view' => $view,
             'genres' => Genre::orderBy('name')->get(),
             'platforms' => Platform::orderBy('name')->get(),
             'sorts' => self::SORTS,

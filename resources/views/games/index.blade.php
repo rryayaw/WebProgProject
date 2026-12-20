@@ -6,17 +6,17 @@
     $activeGenre = $genres->firstWhere('id', $filters['genre']);
     $activePlatform = $platforms->firstWhere('id', $filters['platform']);
     $hasFilters = $filters['q'] !== '' || $activeGenre || $activePlatform;
-    // Link to this page with one filter removed (and back to page 1).
-    $without = fn (string $key) => route('games.index', array_filter(
-        [...$filters, $key => null, 'sort' => $filters['sort'] === 'newest' ? null : $filters['sort']],
+    // This page's query without defaults, so links stay short.
+    $current = array_filter(
+        [...$filters, 'sort' => $filters['sort'] === 'newest' ? null : $filters['sort'], 'view' => $view === 'grid' ? null : $view],
         fn ($value) => $value !== null && $value !== '',
-    ));
+    );
+    // Link to this page with one filter removed (and back to page 1).
+    $without = fn (string $key) => route('games.index', array_diff_key($current, [$key => true]));
 @endphp
 
 @section('content')
-    <x-page-header title="Games" eyebrow="Catalog">
-        Search by title, narrow it down by genre or platform, and sort the way you like.
-    </x-page-header>
+    <x-page-header title="Games" />
 
     <form method="GET" action="{{ route('games.index') }}" class="gt-filters" data-autosubmit role="search" aria-label="Filter games">
         <div class="gt-filters__search">
@@ -56,6 +56,9 @@
                     @endforeach
                 </select>
             </div>
+            @if ($view !== 'grid')
+                <input type="hidden" name="view" value="{{ $view }}">
+            @endif
             <button type="submit" class="btn btn-secondary" data-js-hidden>Apply</button>
         </div>
     </form>
@@ -80,9 +83,18 @@
                     <li><a href="{{ $without('platform') }}" class="gt-chip gt-chip--active">{{ $activePlatform->name }}
                         <span class="gt-chip__remove"><x-icon name="x" size="14" /></span><span class="visually-hidden">(remove platform filter)</span></a></li>
                 @endif
-                <li><a href="{{ route('games.index') }}" class="gt-chip">Clear all</a></li>
+                <li><a href="{{ route('games.index', array_intersect_key($current, ['view' => true, 'sort' => true])) }}" class="gt-chip">Clear all</a></li>
             </ul>
         @endif
+
+        <nav class="gt-viewswitch" aria-label="Layout">
+            @foreach (['grid' => 'Posters', 'list' => 'List'] as $value => $label)
+                <a href="{{ route('games.index', array_filter([...$current, 'view' => $value === 'grid' ? null : $value, 'page' => null])) }}"
+                   class="gt-viewswitch__btn @if ($view === $value) is-active @endif" @if ($view === $value) aria-current="page" @endif>
+                    <x-icon :name="$value" size="16" />{{ $label }}
+                </a>
+            @endforeach
+        </nav>
     </div>
 
     @if ($games->isEmpty())
@@ -93,11 +105,16 @@
             </x-slot:actions>
         </x-empty-state>
     @else
-        <ul class="gt-poster-grid">
-            @foreach ($games as $game)
-                <li><x-game-card :game="$game" heading-level="2" :eager="$loop->index < 6" /></li>
-            @endforeach
-        </ul>
+        @if ($view === 'list')
+            <x-game-table :games="$games" caption="Games"
+                          :sorted-by="['top_rated' => 'score', 'popular' => 'members'][$filters['sort']] ?? null" />
+        @else
+            <ul class="gt-poster-grid">
+                @foreach ($games as $game)
+                    <li><x-game-card :game="$game" heading-level="2" :eager="$loop->index < 6" /></li>
+                @endforeach
+            </ul>
+        @endif
 
         {{ $games->links() }}
     @endif

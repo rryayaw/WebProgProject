@@ -6,6 +6,7 @@ use App\Models\Game;
 use App\Models\Genre;
 use App\Models\Platform;
 use App\Models\Review;
+use App\Models\UserGame;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -110,5 +111,43 @@ class CatalogTest extends TestCase
     public function test_unknown_game_returns_404(): void
     {
         $this->get('/games/does-not-exist')->assertNotFound();
+    }
+
+    public function test_sort_by_members_and_by_recently_added(): void
+    {
+        $popular = Game::factory()->create(['title' => 'Popular', 'created_at' => now()->subDays(10)]);
+        Game::factory()->create(['title' => 'Fresh', 'created_at' => now()]);
+        Game::factory()->create(['title' => 'Middle', 'created_at' => now()->subDays(5)]);
+        UserGame::factory()->count(2)->create(['game_id' => $popular->id]);
+
+        $this->get('/games?sort=popular')->assertSeeInOrder(['Popular', 'Fresh', 'Middle']);
+        $this->get('/games?sort=added')->assertSeeInOrder(['Fresh', 'Middle', 'Popular']);
+    }
+
+    public function test_list_view_shows_a_table_with_25_per_page(): void
+    {
+        Game::factory()->count(26)->create();
+        $game = Game::factory()->create(['title' => 'Zzz Listed Game']);
+        UserGame::factory()->count(3)->create(['game_id' => $game->id]);
+
+        $response = $this->get('/games?view=list&sort=popular');
+
+        $this->assertCount(25, $response->viewData('games')->items());
+        $response->assertSee('<table class="gt-table gt-gtable">', false)
+            ->assertSee('Zzz Listed Game')
+            ->assertSeeInOrder(['Reviews</th>', 'aria-sort="descending"', 'Members</th>'], false)
+            ->assertSee('view=list&amp;sort=popular&amp;page=2', false);
+    }
+
+    public function test_list_view_is_kept_by_filters_and_unknown_views_fall_back_to_posters(): void
+    {
+        $genre = Genre::factory()->create();
+        Game::factory()->create()->genres()->attach($genre);
+
+        $this->get("/games?view=list&genre={$genre->id}")
+            ->assertSee('<input type="hidden" name="view" value="list">', false)
+            ->assertSee('href="'.route('games.index', ['view' => 'list']).'"', false);
+
+        $this->get('/games?view=tiles')->assertOk()->assertViewHas('view', 'grid');
     }
 }

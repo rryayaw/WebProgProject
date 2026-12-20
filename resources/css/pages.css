@@ -1497,6 +1497,9 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
     font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3rem);
 }
 
+/* No lead under the title: keep the same gap before the form. */
+.gt-auth__title:not(:has(+ .gt-auth__lead)) { margin-bottom: var(--gt-space-6); }
+
 .gt-auth__lead {
     margin: 0 0 var(--gt-space-6);
     color: var(--gt-text-muted);

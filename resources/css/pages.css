@@ -1751,12 +1751,6 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
 .gt-admin-card__link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .gt-admin-card__link:focus-visible { outline: none; }
 
-.gt-admin-card__text {
-    margin: 0;
-    color: var(--gt-text-subtle);
-    font-size: var(--gt-text-xs);
-}
-
 .gt-admin-card__arrow {
     position: absolute;
     top: var(--gt-space-5);

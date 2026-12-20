@@ -13,22 +13,21 @@
 
     @php
         $sections = [
-            ['games', 'Games', 'gamepad', $stats['games'], 'Add, edit and delete games and their covers.'],
-            ['genres', 'Genres', 'tag', $stats['genres'], 'Rename, add or remove genres.'],
-            ['platforms', 'Platforms', 'monitor', $stats['platforms'], 'Rename, add or remove platforms.'],
-            ['reviews', 'Reviews', 'message', $stats['reviews'], 'Remove spam or abusive reviews.'],
+            ['games', 'Games', 'gamepad', $stats['games']],
+            ['genres', 'Genres', 'tag', $stats['genres']],
+            ['platforms', 'Platforms', 'monitor', $stats['platforms']],
+            ['reviews', 'Reviews', 'message', $stats['reviews']],
         ];
     @endphp
 
     <ul class="gt-admin-cards">
-        @foreach ($sections as [$key, $label, $icon, $count, $text])
+        @foreach ($sections as [$key, $label, $icon, $count])
             <li class="gt-admin-card">
                 <span class="gt-admin-card__icon"><x-icon :name="$icon" /></span>
                 <span class="gt-admin-card__count gt-num">{{ $count }}</span>
                 <h2 class="gt-admin-card__title">
                     <a href="{{ route("admin.{$key}.index") }}" class="gt-admin-card__link">{{ $label }}</a>
                 </h2>
-                <p class="gt-admin-card__text">{{ $text }}</p>
                 <x-icon name="arrow-right" size="18" class="gt-admin-card__arrow" />
             </li>
         @endforeach

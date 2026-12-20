@@ -8,7 +8,6 @@
         $intended = (string) session('url.intended');
         $lead = match (true) {
             str_contains($intended, '/backlog') => 'Log in to see your backlog.',
-            str_contains($intended, '/admin') => 'Log in with an admin account to manage the catalog.',
             str_contains($intended, '/games/') => "Log in and we'll take you back to that game.",
             default => null,
         };

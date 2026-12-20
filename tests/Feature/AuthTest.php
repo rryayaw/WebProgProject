@@ -89,11 +89,4 @@ class AuthTest extends TestCase
         $this->get('/login')->assertRedirect();
         $this->get('/register')->assertRedirect();
     }
-
-    public function test_admins_see_an_admin_badge(): void
-    {
-        $this->actingAs(User::factory()->admin()->create());
-
-        $this->get('/')->assertSee('Admin');
-    }
 }

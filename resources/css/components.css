@@ -137,11 +137,6 @@
     font-weight: 500;
 }
 
-.form-label .gt-optional {
-    color: var(--gt-text-subtle);
-    font-weight: 400;
-}
-
 .form-control,
 .form-select {
     min-height: 44px;
@@ -238,68 +233,6 @@ textarea.form-control { min-height: 120px; line-height: 1.6; }
 .gt-input-unit input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
 .gt-input-unit input[type='number']::-webkit-inner-spin-button,
 .gt-input-unit input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-
-/* Checkbox rendered as a toggle chip (admin genres/platforms). */
-.gt-check-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--gt-space-2);
-}
-
-.gt-check-chip {
-    position: relative;
-}
-
-.gt-check-chip input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
-}
-
-.gt-check-chip label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 0 14px 0 10px;
-    border: 1px solid var(--gt-border-strong);
-    border-radius: var(--gt-radius-pill);
-    background: var(--gt-surface-2);
-    color: var(--gt-text-muted);
-    font-size: var(--gt-text-sm);
-    font-weight: 500;
-    cursor: pointer;
-    user-select: none;
-    transition: all var(--gt-fast) ease;
-}
-
-.gt-check-chip label::before {
-    content: '';
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    border: 1.5px solid var(--gt-border-strong);
-    transition: all var(--gt-fast) ease;
-}
-
-.gt-check-chip label:hover { border-color: #4a536a; color: var(--gt-text); }
-
-.gt-check-chip input:checked + label {
-    border-color: rgba(var(--gt-accent-rgb), 0.6);
-    background: rgba(var(--gt-accent-rgb), 0.12);
-    color: var(--gt-text);
-}
-
-.gt-check-chip input:checked + label::before {
-    border-color: var(--gt-accent);
-    background: var(--gt-accent) url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%231a0c04' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e") center / 12px no-repeat;
-}
-
-.gt-check-chip input:focus-visible + label {
-    outline: 2px solid var(--gt-accent);
-    outline-offset: 2px;
-}
 
 /* ---------- Chips and tags ---------- */
 
@@ -1069,7 +1002,7 @@ a.gt-page-btn:hover { background: var(--gt-surface-2); color: var(--gt-text); }
 }
 .gt-notice--danger .gt-icon { color: var(--gt-danger); }
 
-/* ---------- Data table (admin) ---------- */
+/* ---------- Data table ---------- */
 
 .gt-table {
     width: 100%;

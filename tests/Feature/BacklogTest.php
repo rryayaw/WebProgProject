@@ -104,9 +104,10 @@ class BacklogTest extends TestCase
     {
         $entry = UserGame::factory()->status('playing')->create(['hours_played' => 5]);
 
-        $other = User::factory()->create();
-        $this->actingAs($other)->patch("/backlog/{$entry->id}", ['hours_played' => 999])->assertForbidden();
-        $this->actingAs($other)->delete("/backlog/{$entry->id}")->assertForbidden();
+        foreach ([User::factory()->create(), User::factory()->admin()->create()] as $other) {
+            $this->actingAs($other)->patch("/backlog/{$entry->id}", ['hours_played' => 999])->assertForbidden();
+            $this->actingAs($other)->delete("/backlog/{$entry->id}")->assertForbidden();
+        }
 
         $this->assertSame(5, $entry->fresh()->hours_played);
     }

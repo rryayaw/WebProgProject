@@ -85,6 +85,7 @@ class ReviewController extends Controller
 
     public function destroy(Review $review): RedirectResponse
     {
+        // The author, or an admin moderating.
         $this->authorize('delete', $review);
 
         $review->delete();

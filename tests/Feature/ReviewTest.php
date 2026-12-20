@@ -93,7 +93,20 @@ class ReviewTest extends TestCase
         $this->assertSame(4, $review->fresh()->rating);
     }
 
-    public function test_users_do_not_see_delete_on_others_reviews(): void
+    public function test_admins_can_delete_but_not_edit_others_reviews(): void
+    {
+        $review = Review::factory()->create(['rating' => 4]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get("/games/{$review->game->slug}")->assertSee("Delete {$review->user->name}", false);
+
+        $this->actingAs($admin)->patch("/reviews/{$review->id}", ['rating' => 10, 'body' => self::BODY])->assertForbidden();
+        $this->actingAs($admin)->delete("/reviews/{$review->id}")->assertSessionHas('success');
+
+        $this->assertModelMissing($review);
+    }
+
+    public function test_regular_users_do_not_see_delete_on_others_reviews(): void
     {
         $review = Review::factory()->create();
 

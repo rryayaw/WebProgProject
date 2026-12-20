@@ -21,8 +21,9 @@ class SchemaTest extends TestCase
 
         $this->assertSame(40, Game::count());
         $this->assertSame(8, Genre::count());
-        $this->assertSame(10, User::count());
-        $this->assertNotNull(User::where('email', 'user1@demo.test')->first());
+        $this->assertSame(11, User::count());
+        $this->assertTrue(User::where('email', 'admin@demo.test')->first()->isAdmin());
+        $this->assertFalse(User::where('email', 'user1@demo.test')->first()->isAdmin());
         $this->assertGreaterThan(0, UserGame::count());
         $this->assertGreaterThan(0, Review::count());
     }

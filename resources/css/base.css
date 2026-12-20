@@ -235,6 +235,17 @@ a { transition: color var(--gt-fast) ease; }
 .gt-nav__link.is-active { color: var(--gt-text); }
 .gt-nav__link.is-active::after { transform: scaleX(1); }
 
+.gt-nav__tag {
+    padding: 1px 6px;
+    border-radius: var(--gt-radius-pill);
+    border: 1px solid rgba(var(--gt-accent-rgb), 0.5);
+    color: var(--gt-accent);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
 /* Header search: a compact field that grows on focus. */
 .gt-search {
     position: relative;

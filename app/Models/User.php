@@ -26,6 +26,9 @@ class User extends Authenticatable
         'avatar',
     ];
 
+    // 'role' is deliberately not fillable, so a request can never make
+    // itself an admin through mass assignment. Set it explicitly instead.
+
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -47,6 +50,11 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
     }
 
     /**

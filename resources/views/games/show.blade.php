@@ -249,7 +249,23 @@
         @if ($otherReviews->isNotEmpty())
             <div class="gt-review-list">
                 @foreach ($otherReviews as $review)
-                    <x-review :review="$review" />
+                    <x-review :review="$review">
+                        @if (auth()->id() !== $review->user_id)
+                            @can('delete', $review)
+                                <x-slot:actions>
+                                    {{-- Only admins reach this: moderating someone else's review. --}}
+                                    <form method="POST" action="{{ route('reviews.destroy', $review) }}"
+                                          onsubmit="return confirm(@js("Delete {$review->user->name}'s review?"))">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger-ghost">
+                                            <x-icon name="shield" size="16" />Remove
+                                        </button>
+                                    </form>
+                                </x-slot:actions>
+                            @endcan
+                        @endif
+                    </x-review>
                 @endforeach
             </div>
         @elseif (! $myReview)

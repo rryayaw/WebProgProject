@@ -6,8 +6,8 @@ use App\Models\User;
 use App\Models\UserGame;
 
 /**
- * A backlog is private to its owner: nobody else can change or remove
- * someone's backlog entries.
+ * A backlog is private to its owner: nobody else, not even an admin,
+ * can change or remove someone's backlog entries.
  */
 class UserGamePolicy
 {

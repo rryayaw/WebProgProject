@@ -27,6 +27,20 @@ class AuthTest extends TestCase
 
         $user = User::where('email', 'ray@example.com')->first();
         $this->assertAuthenticatedAs($user);
+        $this->assertSame('user', $user->fresh()->role);
+    }
+
+    public function test_register_cannot_set_the_admin_role(): void
+    {
+        $this->post('/register', [
+            'name' => 'Sneaky',
+            'email' => 'sneaky@example.com',
+            'password' => 'secret-pass',
+            'password_confirmation' => 'secret-pass',
+            'role' => 'admin',
+        ]);
+
+        $this->assertSame('user', User::where('email', 'sneaky@example.com')->first()->fresh()->role);
     }
 
     public function test_register_validates_input(): void

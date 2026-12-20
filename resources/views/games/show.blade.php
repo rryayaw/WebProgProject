@@ -303,23 +303,15 @@
     </div>
 
     @if ($recommended->isNotEmpty())
-        {{-- Same genres, best rated first. The arrows page through the row; it also scrolls by swipe or trackpad. --}}
-        <section class="gt-game-section" aria-labelledby="recs-title" data-carousel>
+        {{-- Same genres, best rated first. One row: cards past the right edge are cut off. --}}
+        <section class="gt-game-section" aria-labelledby="recs-title">
             <div class="gt-section-head">
                 <div>
                     <h2 id="recs-title">You might also like</h2>
                     <p class="gt-subtle small mb-0">Games in {{ $game->genres->pluck('name')->join(', ', ' or ') }}, highest rated first</p>
                 </div>
-                <div class="gt-carousel__nav">
-                    <button type="button" class="btn btn-sm btn-secondary btn-icon" data-carousel-prev aria-controls="recs-list" aria-label="Previous games">
-                        <x-icon name="chevron-left" size="18" />
-                    </button>
-                    <button type="button" class="btn btn-sm btn-secondary btn-icon" data-carousel-next aria-controls="recs-list" aria-label="Next games">
-                        <x-icon name="chevron-right" size="18" />
-                    </button>
-                </div>
             </div>
-            <ul id="recs-list" class="gt-carousel" data-carousel-track>
+            <ul class="gt-carousel">
                 @foreach ($recommended as $other)
                     <li><x-game-card :game="$other" /></li>
                 @endforeach

@@ -722,43 +722,27 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
 /* Full-width sections below the reviews: recommendations, game info. */
 .gt-game-section { margin-top: var(--gt-space-8); }
 
-/* A row of posters that scrolls sideways at every width, paged by arrows. */
+/* One row of posters. Cards that don't fit are cut off at the right edge
+   (sized so a part card always shows); the row can still be swiped. */
 .gt-carousel {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 40%;
+    grid-auto-columns: calc((100% - 2 * var(--gt-space-3)) / 2.4);
     gap: var(--gt-space-3);
-    margin: 0 calc(-1 * var(--gt-gutter));
-    padding: 6px var(--gt-gutter) var(--gt-space-2);
+    margin: 0;
+    padding: 6px 0 var(--gt-space-2);
     list-style: none;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gt-gutter);
     scrollbar-width: none;
 }
 .gt-carousel::-webkit-scrollbar { display: none; }
-.gt-carousel > li { scroll-snap-align: start; }
 
-@media (min-width: 576px) { .gt-carousel { grid-auto-columns: 27%; } }
-@media (min-width: 768px) { .gt-carousel { grid-auto-columns: calc((100% - 3 * var(--gt-space-4)) / 4); gap: var(--gt-space-4); } }
+@media (min-width: 576px) { .gt-carousel { grid-auto-columns: calc((100% - 3 * var(--gt-space-3)) / 3.5); } }
 
 @media (min-width: 992px) {
-    .gt-carousel {
-        grid-auto-columns: calc((100% - 5 * var(--gt-space-4)) / 6);
-        margin: 0;
-        padding-inline: 0;
-        scroll-padding-inline: 0;
-    }
+    .gt-carousel { grid-auto-columns: calc((100% - 5 * var(--gt-space-4)) / 5.5); gap: var(--gt-space-4); }
 }
-
-.gt-carousel__nav { display: flex; gap: var(--gt-space-2); align-self: center; }
-.gt-carousel__nav .btn:disabled { opacity: 0.35; }
-html:not(.js) .gt-carousel__nav,
-.is-static .gt-carousel__nav { display: none; }
-
-/* Phones swipe the row instead. */
-@media (max-width: 575.98px) { .gt-carousel__nav { display: none; } }
 
 /* Game info: a synopsis, then label / value rows split by hairlines. */
 .gt-info { margin: 0; }

@@ -44,9 +44,6 @@ class QueryCountTest extends TestCase
         return $count;
     }
 
-    /**
-     * @return array<string, array{string}>
-     */
     public static function listPages(): array
     {
         return [

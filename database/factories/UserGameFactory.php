@@ -7,9 +7,6 @@ use App\Models\User;
 use App\Models\UserGame;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\UserGame>
- */
 class UserGameFactory extends Factory
 {
     public function definition(): array

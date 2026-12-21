@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Platform extends Model
 {
-    /** @use HasFactory<\Database\Factories\PlatformFactory> */
     use HasFactory;
 
     protected $fillable = ['name'];

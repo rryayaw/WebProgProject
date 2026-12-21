@@ -1,6 +1,5 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 
-/** @type {import('tailwindcss').Config} */
 export default {
     // Prefix Tailwind classes (tw-flex, tw-mt-4, ...) so they never clash
     // with Bootstrap class names such as .collapse or .container.

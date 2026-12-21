@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\DB;
 
 class Game extends Model
 {
-    /** @use HasFactory<\Database\Factories\GameFactory> */
     use HasFactory;
 
     /**

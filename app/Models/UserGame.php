@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class UserGame extends Model
 {
-    /** @use HasFactory<\Database\Factories\UserGameFactory> */
     use HasFactory;
 
     public const STATUSES = ['wishlist', 'playing', 'finished', 'dropped'];

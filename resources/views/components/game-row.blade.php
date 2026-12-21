@@ -1,8 +1,4 @@
-{{--
-    One compact row in a ranked or recent list: optional rank, small cover,
-    title, a meta line and a value on the right (default slot). Renders the
-    <li>, so put it inside an <ol> or <ul>. The title link covers the row.
---}}
+{{-- Compact list row; renders the <li>. --}}
 @props(['game', 'rank' => null])
 
 <li {{ $attributes->merge(['class' => 'gt-grow']) }}>

@@ -1,8 +1,4 @@
-{{--
-    A game's cover at 2:3, lazy-loaded, or a typographic placeholder made
-    from the title when there is none. $decorative hides the alt text when the
-    title is printed right next to the image.
---}}
+{{-- 2:3 cover, or a title placeholder when missing. --}}
 @props(['game', 'size' => null, 'eager' => false, 'decorative' => false, 'sizes' => null])
 
 <div {{ $attributes->merge(['class' => 'gt-cover'.($size === 'sm' ? ' gt-cover--sm' : '')]) }}>

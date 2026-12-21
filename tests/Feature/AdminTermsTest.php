@@ -9,9 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Genres and platforms share the same admin pages, so both are tested here.
- */
+// Genres and platforms share admin pages.
 class AdminTermsTest extends TestCase
 {
     use RefreshDatabase;

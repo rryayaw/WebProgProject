@@ -1,8 +1,7 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 
 export default {
-    // Prefix Tailwind classes (tw-flex, tw-mt-4, ...) so they never clash
-    // with Bootstrap class names such as .collapse or .container.
+    // tw- prefix avoids clashing with Bootstrap classes.
     prefix: 'tw-',
     // Bootstrap already ships its own CSS reset (Reboot).
     corePlugins: {
@@ -16,9 +15,7 @@ export default {
         './resources/**/*.js',
         './resources/**/*.vue',
     ],
-    // Tailwind is available for one-off utilities (tw-...). Its theme points
-    // at the design tokens in resources/css/tokens.css, so utilities and
-    // components can never drift apart.
+    // Theme points at the design tokens in tokens.css.
     theme: {
         extend: {
             fontFamily: {

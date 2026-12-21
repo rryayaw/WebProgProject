@@ -10,9 +10,6 @@ use App\Models\UserGame;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * The stats block near the top of a game page.
- */
 class GamePageStatsTest extends TestCase
 {
     use RefreshDatabase;

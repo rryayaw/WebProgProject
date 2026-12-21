@@ -8,10 +8,6 @@ use App\Models\UserGame;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * The ranking rules behind Top rated, Most tracked and the game page's
- * "Ranked #N".
- */
 class RankingTest extends TestCase
 {
     use RefreshDatabase;

@@ -1,7 +1,4 @@
-{{--
-    A bare layout for server errors (500, 503): no navigation, no auth or
-    database calls, so it still renders when the app itself is broken.
---}}
+{{-- Bare layout for 500/503: no nav, auth or DB calls. --}}
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head>

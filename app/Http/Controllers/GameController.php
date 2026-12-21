@@ -9,9 +9,6 @@ use App\Models\UserGame;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/**
- * Public game pages, visible to guests and logged-in users.
- */
 class GameController extends Controller
 {
     public const SORTS = [
@@ -25,11 +22,7 @@ class GameController extends Controller
     /** Catalog layouts: poster grid (default) or a compact list. */
     public const VIEWS = ['grid', 'list'];
 
-    /**
-     * The catalog: search by title, filter by genre and platform, sort,
-     * 12 games per page as posters or 25 as a list (?view=list). Filters stay in the URL, so pages can be shared
-     * and pagination keeps them (withQueryString).
-     */
+    // Catalog: search, filter, sort; 12 posters or 25 list rows per page.
     public function index(Request $request): View
     {
         // Read a query value as text. Tampered input like ?q[]=x becomes ''.

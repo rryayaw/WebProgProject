@@ -1,12 +1,4 @@
-{{--
-    Games as a dense table: optional rank, cover + title + year/genres, score,
-    reviews and members. Used by the Top ranking and the catalog's list view.
-    - $rankFrom: rank of the first row (null = no rank column).
-    - $sortedBy: 'score' or 'members', marks that column as the sort order.
-    Expects genres, reviews_count, reviews_avg_rating and members_count.
-    On phones the numbers move under the title (duplicated there, the cells
-    are hidden), so each row reads as one compact line.
---}}
+{{-- Dense games table for Top and the catalog list view. --}}
 @props(['games', 'rankFrom' => null, 'sortedBy' => null, 'caption'])
 
 <div class="gt-panel gt-gtable-wrap">

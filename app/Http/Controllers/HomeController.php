@@ -11,8 +11,7 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        // Trending = added to the most backlogs in the last 30 days.
-        // Ties go to the game with more reviews.
+        // Trending: most backlog adds in 30 days, ties by reviews.
         $trending = Game::query()
             ->withCount([
                 'userGames as recent_backlog_count' => fn ($query) => $query->where('created_at', '>=', now()->subDays(30)),

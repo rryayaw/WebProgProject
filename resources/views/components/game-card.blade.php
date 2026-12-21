@@ -1,7 +1,4 @@
-{{--
-    A poster card for grids and rows. Expects $game with genres, reviews_count
-    and reviews_avg_rating loaded. The title link covers the whole card.
---}}
+{{-- Poster card. Needs genres, reviews_count, reviews_avg_rating. --}}
 @props(['game', 'headingLevel' => 3, 'status' => null, 'eager' => false])
 
 <article {{ $attributes->merge(['class' => 'gt-poster']) }}>

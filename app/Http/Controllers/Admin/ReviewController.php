@@ -8,9 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/**
- * Review moderation: admins can read every review and delete bad ones.
- */
+// Admin review moderation.
 class ReviewController extends Controller
 {
     public function index(Request $request): View
@@ -29,8 +27,7 @@ class ReviewController extends Controller
 
     public function destroy(Review $review): RedirectResponse
     {
-        // The admin middleware already checks this; the policy states the
-        // rule explicitly (author or admin may delete).
+        // Middleware already checks admin; the policy states the rule.
         $this->authorize('delete', $review);
 
         $review->delete();

@@ -8,13 +8,7 @@ use App\Models\Platform;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
-/**
- * Seeds the 8 genres, 5 platforms and 40 games of the catalog.
- *
- * Covers live in public/images/covers/{slug}.jpg and are committed, so they
- * survive redeploys on hosts that wipe storage/. Uploaded covers go to the
- * public storage disk instead (see Game::coverUrl()).
- */
+// Seeded covers are committed in public/images/covers.
 class CatalogSeeder extends Seeder
 {
     private const GENRES = [
@@ -25,9 +19,7 @@ class CatalogSeeder extends Seeder
         'PC', 'PlayStation', 'Xbox', 'Nintendo Switch', 'Mobile',
     ];
 
-    /**
-     * [title, release year, genres, platforms, developer, publisher, description]
-     */
+    // [title, year, genres, platforms, developer, publisher, description]
     private const GAMES = [
         ['The Legend of Zelda: Breath of the Wild', 2017, ['Action', 'Adventure'], ['Nintendo Switch'],
             'Nintendo EPD', 'Nintendo',
@@ -151,9 +143,6 @@ class CatalogSeeder extends Seeder
             'Hornet, princess-protector of Hallownest, is captured and taken to a strange kingdom she must climb to escape.'],
     ];
 
-    /**
-     * The full write-up for each game's Game info, by title.
-     */
     private const ABOUT = [
         'The Legend of Zelda: Breath of the Wild' =>
             'Link wakes from a hundred-year sleep to find Hyrule in ruins and Calamity Ganon coiled around Hyrule Castle. Once you leave the Great Plateau, almost every mountain, shrine and village on the horizon can be reached in any order. Climbing, gliding, cooking and a physics-driven chemistry system let you solve problems your own way, and the four Divine Beasts can be tackled in any order, or skipped entirely if you are brave enough to head straight for the castle.',

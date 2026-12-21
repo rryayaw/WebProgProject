@@ -6,10 +6,6 @@ use App\Models\Game;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/**
- * The games ranking: by average score (games with at least
- * Game::MIN_REVIEWS_TO_RANK reviews) or by popularity (members).
- */
 class TopGamesController extends Controller
 {
     public const RANKINGS = [

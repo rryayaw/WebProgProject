@@ -20,8 +20,7 @@ class User extends Authenticatable
         'avatar',
     ];
 
-    // 'role' is deliberately not fillable, so a request can never make
-    // itself an admin through mass assignment. Set it explicitly instead.
+    // 'role' isn't fillable, so mass assignment can't make an admin.
 
     protected $hidden = [
         'password',
@@ -41,9 +40,6 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    /**
-     * The user's backlog entries.
-     */
     public function userGames(): HasMany
     {
         return $this->hasMany(UserGame::class);
@@ -54,9 +50,7 @@ class User extends Authenticatable
         return $this->hasMany(Review::class);
     }
 
-    /**
-     * Games in the user's backlog, with the backlog fields on ->pivot.
-     */
+    // Backlog fields are on ->pivot.
     public function games(): BelongsToMany
     {
         return $this->belongsToMany(Game::class, 'user_games')

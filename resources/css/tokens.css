@@ -1,7 +1,4 @@
-/*
- * Design tokens. Every colour, size and timing used by the site
- * lives here; components refer to these names only.
- */
+/* Design tokens: every colour, size and timing. */
 :root {
     color-scheme: dark;
 
@@ -30,10 +27,7 @@
     --gt-success: #3dd68c;
     --gt-success-rgb: 61, 214, 140;
 
-    /*
-     * Backlog statuses. Defined once: chips, tabs and the backlog page
-     * all use them.
-     */
+    /* Backlog status colours. */
     --gt-status-wishlist: #6cb4ff;
     --gt-status-wishlist-rgb: 108, 180, 255;
     --gt-status-playing: #3dd68c;
@@ -89,11 +83,7 @@
     --gt-max: 1360px;
 }
 
-/*
- * Map the tokens onto Bootstrap 5.3's dark colour mode, so every Bootstrap
- * component (forms, dropdowns, tables, collapse) inherits the theme.
- * Declared after bootstrap.min.css, so these win at equal specificity.
- */
+/* Map tokens onto Bootstrap's dark mode. */
 [data-bs-theme='dark'] {
     --bs-body-font-family: var(--gt-font-sans);
     --bs-body-font-size: var(--gt-text-md);

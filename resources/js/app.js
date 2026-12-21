@@ -1,9 +1,6 @@
-// Site-wide behaviour. Everything here is progressive enhancement: every
-// page works without JavaScript, this only makes it nicer.
+// Progressive enhancement only: every page works without JS.
 
-// Only the Bootstrap components we use (collapse for the mobile menu and
-// review editor, dropdown for the user menu), straight from the ES sources
-// so the rest of Bootstrap's JS isn't bundled.
+// Only the Bootstrap components we use.
 import 'bootstrap/js/src/collapse.js';
 import 'bootstrap/js/src/dropdown.js';
 

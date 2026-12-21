@@ -8,10 +8,6 @@ use App\Models\Review;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * "You might also like" on a game page: games that share a genre,
- * the closest match first, then the best rated.
- */
 class RecommendationsTest extends TestCase
 {
     use RefreshDatabase;

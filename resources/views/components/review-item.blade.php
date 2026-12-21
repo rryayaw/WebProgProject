@@ -1,9 +1,4 @@
-{{--
-    A review in a feed (home, all reviews): small cover, game, score, author,
-    date and the text. $excerpt cuts the text to that many characters;
-    without it the full text is clamped to a few lines with "Read more".
-    Expects user and game loaded.
---}}
+{{-- Review in a feed. Needs user and game loaded. --}}
 @props(['review', 'excerpt' => null, 'headingLevel' => 3])
 
 <article {{ $attributes->merge(['class' => 'gt-ritem']) }}>

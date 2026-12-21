@@ -8,12 +8,7 @@ use App\Models\User;
 use App\Models\UserGame;
 use Illuminate\Database\Seeder;
 
-/**
- * Seeds the admin and 10 demo users. Every game gets 2 to 5 reviews from
- * different users, scored around how good the game is, and each user also
- * has a few unreviewed games on their wishlist or in progress.
- * Every account's password is "password".
- */
+// Admin + 10 demo users with reviews and backlogs; password is "password".
 class DemoUserSeeder extends Seeder
 {
     public function run(): void
@@ -49,10 +44,7 @@ class DemoUserSeeder extends Seeder
         }
     }
 
-    /**
-     * Low scores come from people who gave up on the game; everyone else
-     * finished it or is still playing.
-     */
+    // Low scores dropped the game; others finished or are playing.
     private function review(User $user, Game $game, int $rating): void
     {
         $status = $rating <= 4 ? 'dropped' : (fake()->boolean(80) ? 'finished' : 'playing');
@@ -68,10 +60,7 @@ class DemoUserSeeder extends Seeder
         ]);
     }
 
-    /**
-     * Adds the game to the user's backlog some time in the last four months,
-     * so "Trending this month" and the review feed have real dates to work with.
-     */
+    // Spread over the last four months so trending has real dates.
     private function track(User $user, Game $game, string $status): UserGame
     {
         $addedAt = fake()->dateTimeBetween('-120 days', '-1 day');

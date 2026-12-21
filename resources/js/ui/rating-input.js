@@ -1,6 +1,4 @@
-// The 1-10 rating picker is a plain radio group (works without JS). This
-// adds the "fill up to the chosen value" look, a hover preview and a word
-// describing the score.
+// Fill-up look, hover preview and label for the rating radios.
 const WORDS = {
     1: 'Unplayable', 2: 'Awful', 3: 'Bad', 4: 'Weak', 5: 'Mixed',
     6: 'Decent', 7: 'Good', 8: 'Great', 9: 'Superb', 10: 'Masterpiece',

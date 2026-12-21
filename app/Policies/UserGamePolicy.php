@@ -5,10 +5,7 @@ namespace App\Policies;
 use App\Models\User;
 use App\Models\UserGame;
 
-/**
- * A backlog is private to its owner: nobody else, not even an admin,
- * can change or remove someone's backlog entries.
- */
+// Backlogs are private: not even admins can change them.
 class UserGamePolicy
 {
     public function update(User $user, UserGame $userGame): bool

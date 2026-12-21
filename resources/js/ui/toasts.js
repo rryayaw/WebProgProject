@@ -1,5 +1,4 @@
-// Flash toasts: close button, and auto-dismiss after a while unless the
-// pointer or keyboard focus is on the toast.
+// Flash toasts: close button, auto-dismiss unless hovered or focused.
 const DELAY = 6000;
 
 export function initToasts() {

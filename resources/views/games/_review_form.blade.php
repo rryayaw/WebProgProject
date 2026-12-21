@@ -1,9 +1,4 @@
-{{--
-    Write or edit a review. Expects $action, $method ('POST' or 'PATCH'),
-    $review (null when new), $submit and $idPrefix (unique per form on the page).
-    The score is a radio group of 1-10: it works without JS, and app.js adds
-    the fill-up look and a describing word.
---}}
+{{-- Write or edit a review. --}}
 @php
     $idPrefix ??= 'review';
     $current = (int) old('rating', $review?->rating);

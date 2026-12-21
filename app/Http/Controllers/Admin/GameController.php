@@ -84,8 +84,7 @@ class GameController extends Controller
 
     public function destroy(Game $game): RedirectResponse
     {
-        // Pivots, backlog entries and reviews are removed by the
-        // database's ON DELETE CASCADE.
+        // Pivots, entries and reviews go via ON DELETE CASCADE.
         $this->deleteUploadedCover($game);
         $game->delete();
 
@@ -118,9 +117,7 @@ class GameController extends Controller
         ];
     }
 
-    /**
-     * Turn the text into a slug and add -2, -3, ... until no other game uses it.
-     */
+    // Slugify, adding -2, -3... until unique.
     private function uniqueSlug(string $text, ?int $ignoreId = null): string
     {
         $base = Str::slug($text) ?: 'game';
@@ -137,10 +134,7 @@ class GameController extends Controller
         return $slug;
     }
 
-    /**
-     * Delete the game's cover file if it was uploaded. Seeded covers in
-     * public/images are part of the repo, so they are never deleted.
-     */
+    // Seeded covers in public/images are never deleted.
     private function deleteUploadedCover(Game $game): void
     {
         if ($game->cover_image && ! str_starts_with($game->cover_image, 'images/')) {

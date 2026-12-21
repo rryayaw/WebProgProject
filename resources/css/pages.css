@@ -114,7 +114,6 @@
 .gt-viewswitch__btn:hover { color: var(--gt-text); }
 .gt-viewswitch__btn.is-active { background: var(--gt-surface-3); color: var(--gt-text); }
 
-
 /* ===================== Rankings and all reviews ===================== */
 
 /* Review feed: compact items. */
@@ -183,8 +182,6 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-
-
 
 .gt-rank-note {
     margin: var(--gt-space-3) 0 var(--gt-space-4);
@@ -784,7 +781,6 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
     font-size: var(--gt-text-xl);
 }
 
-
 /* ===================== Home: content hub ===================== */
 
 /* Guests: one compact line with search (phones) and log in / sign up. */
@@ -804,9 +800,7 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
 .gt-guestbar__text { flex: 1 1 auto; margin: 0; color: var(--gt-text-muted); font-size: var(--gt-text-sm); }
 .gt-guestbar__actions { display: flex; gap: var(--gt-space-2); }
 
-/* Main column + sidebar on wide screens. Below 1200px both wrappers step
-   aside (display: contents) and the sections are re-ordered so the most
-   useful ones come first: yours, new, top rated, reviews, the rest. */
+/* Main + sidebar on wide screens; below 1200px sections reorder. */
 .gt-hub {
     display: flex;
     flex-direction: column;
@@ -1071,7 +1065,6 @@ a.gt-gstat__sub:hover { color: var(--gt-text); }
     color: var(--gt-text-subtle);
     font-size: var(--gt-text-sm);
 }
-
 
 /* ===================== Backlog ===================== */
 

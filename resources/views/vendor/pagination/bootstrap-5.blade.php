@@ -1,7 +1,4 @@
-{{--
-    Site pagination. Overrides Laravel's "pagination::bootstrap-5" view (which
-    AppServiceProvider selects), so every ->links() call uses this markup.
---}}
+{{-- Site pagination, used by every ->links() call. --}}
 @if ($paginator->hasPages())
     <nav class="gt-pagination" aria-label="Pagination">
         <p class="gt-pagination__summary">

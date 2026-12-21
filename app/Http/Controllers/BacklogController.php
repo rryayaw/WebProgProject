@@ -8,15 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/**
- * Adding, updating and removing games in the logged-in user's backlog.
- */
 class BacklogController extends Controller
 {
-    /**
-     * My backlog: a tab per status (?status=playing) with counts, newest
-     * activity first.
-     */
+    // Backlog tabs by status, newest activity first.
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -44,11 +38,7 @@ class BacklogController extends Controller
         ]);
     }
 
-    /**
-     * Add a game to the backlog, or change its status if it's already
-     * there. This is an upsert, so one game never appears twice (the
-     * database's unique(user_id, game_id) also guarantees it).
-     */
+    // Upsert: one entry per game (also unique in the DB).
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -76,8 +66,7 @@ class BacklogController extends Controller
     {
         $this->authorize('update', $entry);
 
-        // A bag per entry, so on the backlog page an error shows on the
-        // row that caused it rather than on every row.
+        // One error bag per entry, so errors show on their own row.
         $data = $request->validateWithBag("entry{$entry->id}", [
             'status' => ['sometimes', Rule::in(UserGame::STATUSES)],
             'hours_played' => ['sometimes', 'integer', 'min:0', 'max:100000'],

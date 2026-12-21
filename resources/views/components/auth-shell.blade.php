@@ -1,7 +1,4 @@
-{{--
-    Split layout for log in / sign up: a wall of cover art on the left
-    (decorative, static files from public/images/covers), the form on the right.
---}}
+{{-- Log in / sign up layout: cover wall left, form right. --}}
 @props(['title', 'lead' => null])
 
 @php

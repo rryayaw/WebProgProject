@@ -1,8 +1,4 @@
-{{--
-    Inline SVG icon, 24px grid, 1.75 stroke. Decorative by default
-    (aria-hidden); give the parent control a label.
-    Usage: <x-icon name="search" size="18" />
---}}
+{{-- Inline SVG icon, aria-hidden: <x-icon name="search" size="18" /> --}}
 @props(['name', 'size' => 20, 'stroke' => 1.75])
 
 @php

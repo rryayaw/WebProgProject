@@ -1,11 +1,4 @@
-{{--
-    One review: author, date, score and body. Used on game pages, the home
-    feed and admin moderation.
-    - $showGame adds the game's cover and title (feeds outside a game page).
-    - $label replaces the author line (e.g. "Your review").
-    - $excerpt cuts the body to that many characters (no "read more").
-    Slots: $actions (top right), default slot (below the body).
---}}
+{{-- One review. Slots: $actions (top right), default (below body). --}}
 @props(['review', 'showGame' => false, 'highlight' => false, 'label' => null, 'excerpt' => null, 'headingLevel' => 3])
 
 @php

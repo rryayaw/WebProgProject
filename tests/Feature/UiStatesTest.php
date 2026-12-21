@@ -9,11 +9,6 @@ use App\Models\UserGame;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * UI states worth pinning down: the custom 404, the game page's
- * status switcher and hours form, the review editor reopening after a failed
- * edit, the home "Continue playing" row and the admin overview numbers.
- */
 class UiStatesTest extends TestCase
 {
     use RefreshDatabase;

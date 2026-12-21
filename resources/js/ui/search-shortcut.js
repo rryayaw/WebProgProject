@@ -6,8 +6,7 @@ export function initSearchShortcut() {
         const target = event.target;
         if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
 
-        // The catalog's own search field wins when it is on the page,
-        // then whichever header field is visible.
+        // Prefer the catalog search, then the visible header field.
         const field = [...document.querySelectorAll('[data-search-primary], [data-search-shortcut]')]
             .find((el) => el.offsetParent !== null);
         if (!field) return;

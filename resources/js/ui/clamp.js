@@ -1,5 +1,4 @@
-// Long review bodies are clamped to a few lines (CSS). When a body really
-// overflows, add a "Read more" toggle; short ones stay as they are.
+// Add "Read more" to review bodies that overflow.
 export function initClamps() {
     document.querySelectorAll('[data-clamp]').forEach((body) => {
         if (body.scrollHeight <= body.clientHeight + 2) {

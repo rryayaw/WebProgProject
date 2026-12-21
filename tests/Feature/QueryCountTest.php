@@ -11,12 +11,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-/**
- * The browsing pages run the same number of queries however many games,
- * reviews and members they show (no query per row).
- * The home page and /reviews have their own checks in HomeTest and
- * ReviewsPageTest.
- */
+// List pages run a fixed number of queries, none per row.
 class QueryCountTest extends TestCase
 {
     use RefreshDatabase;

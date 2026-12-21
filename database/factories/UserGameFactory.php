@@ -23,9 +23,7 @@ class UserGameFactory extends Factory
         return $this->state(fn () => $this->fieldsFor($status));
     }
 
-    /**
-     * Hours and finish date that make sense for the given status.
-     */
+    // Hours and finish date that fit the status.
     private function fieldsFor(string $status): array
     {
         return [

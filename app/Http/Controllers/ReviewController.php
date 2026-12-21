@@ -9,20 +9,13 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/**
- * The public list of all reviews, and writing, editing and deleting reviews
- * from the game page. Form errors go in the "review" bag, so they show under
- * the review form.
- */
+// Form errors use the "review" bag so they show under the form.
 class ReviewController extends Controller
 {
     /** Score filters for the reviews list: minimum score => label. */
     public const MIN_SCORES = [9 => '9+', 8 => '8+', 7 => '7+', 5 => '5+'];
 
-    /**
-     * Every review, newest first, 20 per page, optionally only those scored
-     * at least ?min= (one of MIN_SCORES; anything else shows all).
-     */
+    // All reviews, newest first, optionally filtered by ?min= score.
     public function index(Request $request): View
     {
         $min = $request->integer('min');
@@ -58,8 +51,7 @@ class ReviewController extends Controller
 
     public function store(Request $request, Game $game): RedirectResponse
     {
-        // One review per user per game: checked here so the user gets a
-        // friendly message, and enforced by unique(user_id, game_id) in the DB.
+        // One review per user per game (also unique in the DB).
         $request->merge(['game_id' => $game->id]);
 
         $data = $request->validateWithBag('review', [

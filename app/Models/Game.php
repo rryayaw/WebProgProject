@@ -15,17 +15,10 @@ class Game extends Model
 {
     use HasFactory;
 
-    /**
-     * A game needs at least this many reviews to be ranked by score, so a
-     * single 10/10 can't put it at the top of the chart.
-     */
+    // Below this many reviews a game isn't ranked by score.
     public const MIN_REVIEWS_TO_RANK = 2;
 
-    /**
-     * Sort order of each ranking, best first. Shared by the ranked lists
-     * (scopes below) and the rank of one game, so both always agree.
-     * Ties: more reviews first, then title, then id.
-     */
+    // Ranking orders, best first; ties: more reviews, title, id.
     private const SCORE_ORDER = ['reviews_avg_rating' => 'desc', 'reviews_count' => 'desc', 'title' => 'asc', 'id' => 'asc'];
 
     private const POPULARITY_ORDER = ['members_count' => 'desc', 'reviews_count' => 'desc', 'title' => 'asc', 'id' => 'asc'];
@@ -41,19 +34,13 @@ class Game extends Model
         'release_year',
     ];
 
-    /**
-     * Use the slug in URLs: /games/elden-ring instead of /games/2.
-     */
+    // Slug URLs: /games/elden-ring.
     public function getRouteKeyName(): string
     {
         return 'slug';
     }
 
-    /**
-     * Public URL of the cover, or null when the game has none.
-     * Seeded covers are stored as "images/covers/x.jpg" (in public/), and
-     * uploaded covers as a path on the public storage disk ("covers/x.jpg").
-     */
+    // Seeded covers live in public/, uploads on the public disk.
     protected function coverUrl(): Attribute
     {
         return Attribute::get(function (): ?string {
@@ -87,10 +74,7 @@ class Game extends Model
         return $this->hasMany(UserGame::class);
     }
 
-    /**
-     * Average review rating (1-10), or null when there are no reviews.
-     * For lists of games, prefer withAvg('reviews', 'rating') in the query.
-     */
+    // For lists, prefer withAvg('reviews', 'rating').
     public function averageRating(): ?float
     {
         $avg = $this->reviews()->avg('rating');
@@ -98,19 +82,13 @@ class Game extends Model
         return $avg === null ? null : round((float) $avg, 1);
     }
 
-    /**
-     * Adds reviews_count, reviews_avg_rating and members_count (how many
-     * users have the game in their backlog, whatever the status).
-     */
+    // members_count = users with the game in their backlog.
     public function scopeWithStats(Builder $query): void
     {
         $query->withCount(['reviews', 'userGames as members_count'])->withAvg('reviews', 'rating');
     }
 
-    /**
-     * Games ranked by average score, best first. Only games with at least
-     * MIN_REVIEWS_TO_RANK reviews take part.
-     */
+    // Needs at least MIN_REVIEWS_TO_RANK reviews.
     public function scopeRankedByScore(Builder $query): void
     {
         $query->withStats()->has('reviews', '>=', self::MIN_REVIEWS_TO_RANK);
@@ -120,10 +98,6 @@ class Game extends Model
         }
     }
 
-    /**
-     * Games ranked by members (users tracking them), most first. Every game
-     * takes part.
-     */
     public function scopeRankedByPopularity(Builder $query): void
     {
         $query->withStats();
@@ -133,30 +107,18 @@ class Game extends Model
         }
     }
 
-    /**
-     * Position in the score ranking (1 = best), or null when the game has
-     * too few reviews to be ranked.
-     */
+    // Null when the game has too few reviews to rank.
     public function scoreRank(): ?int
     {
         return $this->positionIn(static::query()->rankedByScore(), self::SCORE_ORDER);
     }
 
-    /**
-     * Position in the popularity ranking (1 = most members).
-     */
     public function popularityRank(): ?int
     {
         return $this->positionIn(static::query()->rankedByPopularity(), self::POPULARITY_ORDER);
     }
 
-    /**
-     * Games to suggest on this game's page: those sharing a genre with it,
-     * the ones sharing the most genres first, then the best rated
-     * (unreviewed games last). Loaded with genres and stats for game cards.
-     *
-     * @return Collection<int, Game>
-     */
+    // Same-genre games: most shared genres first, then best rated.
     public function recommendations(int $limit = 12): Collection
     {
         $genreIds = $this->genres()->pluck('genres.id');
@@ -182,12 +144,7 @@ class Game extends Model
             ->get();
     }
 
-    /**
-     * This game's 1-based position in a ranked query, computed by the
-     * database with ROW_NUMBER() over the same order the lists use.
-     *
-     * @param  array<string, string>  $order  column => direction (constants above, never user input)
-     */
+    // 1-based rank via ROW_NUMBER(); $order is constants, never user input.
     private function positionIn(Builder $ranked, array $order): ?int
     {
         $orderSql = collect($order)->map(fn ($direction, $column) => "{$column} {$direction}")->join(', ');

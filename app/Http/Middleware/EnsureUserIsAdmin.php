@@ -6,10 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Only lets admins through. Use after 'auth', so guests are sent to the
- * login page first: Route::middleware(['auth', 'admin']).
- */
+// Use after 'auth': Route::middleware(['auth', 'admin']).
 class EnsureUserIsAdmin
 {
     public function handle(Request $request, Closure $next): Response

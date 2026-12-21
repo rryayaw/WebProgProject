@@ -1,8 +1,4 @@
-/*
- * Site theme. Bootstrap 5.3 provides the components and grid; the
- * files below theme it through its CSS variables and add our own pieces.
- * Order matters: tokens must come after Bootstrap so they win.
- */
+/* Bootstrap theme; tokens must load after Bootstrap. */
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import './tokens.css';
 @import './base.css';

@@ -6,9 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * One game in one user's backlog.
- */
+// One game in one user's backlog.
 class UserGame extends Model
 {
     use HasFactory;
@@ -23,11 +21,7 @@ class UserGame extends Model
         'finished_at',
     ];
 
-    /**
-     * Whenever an entry is saved as "finished" without a finish date,
-     * use today. Runs for every save, so the game page, the backlog page
-     * and seeders all follow the same rule.
-     */
+    // Saving as "finished" without a date uses today.
     protected static function booted(): void
     {
         static::saving(function (UserGame $entry) {
